@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0b3b66"><title>Nível ETA</title>
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--navy:#0b3b66;--green:#2f9e44;--red:#d64541;--gray:#8a97a5;--blue:#1c7ed6;--bg:#f2f6fa;--line:#d5dee8;--txt:#17283a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:30px}
+header{background:var(--navy);color:#fff;padding:10px 16px;height:60px}header b{font-size:17px}header small{display:block;opacity:.8;font-size:12px}
+nav{display:flex;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{flex:1;padding:8px 2px 6px;border:0;background:none;font-size:11px;color:#567;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--navy);border-bottom:3px solid var(--navy)}
+main{padding:12px;max-width:640px;margin:auto}.tab{display:none}.tab.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 8px;color:var(--navy);display:flex;justify-content:space-between;align-items:baseline}h2 small{font-weight:400;color:#678;font-size:12px}
+label{display:block;font-size:12px;color:#456;margin:8px 0 3px}
+input[type=number],input[type=time],input[type=text],textarea{width:100%;padding:11px;border:1px solid #b8c6d4;border-radius:10px;font-size:18px;background:#fff;font-family:inherit}
+textarea{font-size:15px;min-height:200px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{width:100%;padding:13px;border:0;border-radius:12px;font-size:16px;font-weight:700;color:#fff;background:var(--navy);margin-top:10px}
+.btn.g{background:var(--green)}.btn.l{background:#e6eef6;color:var(--navy)}.btn.dirty{background:var(--green);box-shadow:0 0 0 3px #bfe6c8}
+.big{font-size:44px;font-weight:800;color:var(--navy);line-height:1}.sm{font-size:12px;color:#678}
+.banner{border-radius:12px;padding:12px;margin-bottom:12px;font-weight:700;font-size:15px}
+.ok{background:#e3f3da;color:#2d6a14}.warn{background:#fdf0d5;color:#8a5a00}.bad{background:#fbe0dc;color:var(--red)}
+.act{padding:10px 12px;border-left:6px solid var(--navy);background:#eef4fa;border-radius:8px;margin-bottom:8px;font-size:16px}.act.s{border-color:var(--green);background:#e9f5e1}
+.eq{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #edf1f5}
+.eq:last-child{border:0}.eq>span{font-size:14px;font-weight:600;min-width:84px}
+.pills{display:flex;gap:4px;flex:1;justify-content:flex-end;flex-wrap:wrap}
+.pill{border:2px solid var(--line);background:#fff;color:#567;border-radius:18px;padding:7px 10px;font-size:13px;font-weight:700}
+.pill.sel.on,.pill.sel.auto,.pill.sel.man{background:var(--green);border-color:var(--green);color:#fff}
+.pill.sel.off{background:var(--red);border-color:var(--red);color:#fff}.pill.sel.dis{background:var(--gray);border-color:var(--gray);color:#fff}
+.cap2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.pump{border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.pump b{display:block;font-size:15px}.pump.on{border-color:var(--green);background:#e9f5e1}.pump.off{border-color:var(--red);background:#fbe6e4}.pump.dis{background:#eceff2}
+.pump .pills{justify-content:center;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{background:var(--navy);color:#fff;padding:6px 4px;font-size:12px}
+td{padding:6px 4px;border-bottom:1px solid #e3eaf1;text-align:center}tr.ch td{background:#fff6dc;font-weight:700}tr.pt td{background:#fff1e3}
+.on1{color:var(--green);font-weight:700}.off1{color:#9ab}.l1{color:var(--red);font-weight:700}.l2{color:#e08e0b;font-weight:700}
+canvas{width:100%;height:190px}details summary{font-weight:700;color:var(--navy);padding:6px 0}
+.upd{font-size:11px;color:#678;font-weight:400}
+.hrow{padding:7px 0;border-bottom:1px solid #e3eaf1;font-size:13px}
+.top{display:grid;grid-template-columns:.85fr 1.15fr;gap:8px;margin-bottom:12px}.top .card{margin:0;padding:10px;text-align:center}.top .banner{margin:0;font-size:14px;line-height:1.3;display:flex;flex-direction:column;justify-content:center}
+.un{font-size:16px;font-weight:700;color:var(--navy)}.last .big{font-size:38px}.last{background:linear-gradient(to top,#bfe6c8 var(--p,0%),#fff var(--p,0%));display:flex;flex-direction:column;justify-content:space-between}.last .pc{font-size:12px;font-weight:700;color:#2d6a14}
+.rw{display:grid;grid-template-columns:78px 1fr 58px 44px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #edf1f5;font-size:13px}.rw.lv{grid-template-columns:110px 1fr 70px}.rw:last-child{border:0}
+.lvr{display:grid;grid-template-columns:1fr 44px 80px;gap:6px;margin-bottom:6px;align-items:stretch}.bar{border:1px solid #b8c6d4;border-radius:10px;background:linear-gradient(to right,#bfe6c8 var(--p,0%),#fff var(--p,0%));padding:4px 10px;min-height:56px;display:flex;flex-direction:column;justify-content:center}.bar .bn{font-size:11px;font-weight:700;color:var(--navy)}.bar input[type=number]{border:0;background:transparent;padding:0;font-size:24px;font-weight:800;width:100%;color:var(--txt)}
+.tmv{font-size:11px;color:#456;display:flex;flex-direction:column;justify-content:center;text-align:center;line-height:1.3}.tmv b{font-size:13px;color:var(--txt)}.lim{display:flex;flex-direction:column;justify-content:center;font-size:11px;line-height:1.35;color:#456}
+.rw .tm b{font-size:12px;color:var(--txt)}.rw .tm{line-height:1.3}
+input[type=number],.big,.pb input{text-align:center}.bar .bn{text-align:center}.bar input[type=number]{text-align:center}
+select.st{-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center}
+.rw .nm{font-weight:600;line-height:1.15}.rw .tm{font-size:11px;color:#678;text-align:center}
+.rw input,.pb input{padding:7px;font-size:16px;border-radius:8px;min-width:0}
+select.st{width:100%;padding:8px 2px;border-radius:8px;border:0;font-size:12px;font-weight:700;color:#fff;background:var(--gray)}
+select.st.auto,select.st.man,select.st.on{background:var(--green)}select.st.off{background:var(--red)}select.st.dis{background:var(--gray)}
+.cap3{display:grid;grid-template-columns:1fr 1fr 84px;gap:8px}.pb .sm{margin-bottom:3px}.pb input{width:100%}
+</style></head><body>
+<header><b>Nível ETA</b><small id="clock"></small></header>
+<nav>
+<button data-t="0" class="on"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Início</button>
+<button data-t="1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Histórico</button>
+</nav>
+<main>
+<div class="tab on" id="t0">
+ <div class="top"><div class="card last"><div class="sm">Total da rede<br>8 reservatórios</div><div><span class="big" id="bigv">—</span><span class="un"> m³</span></div><div class="sm" id="bigt"></div><div class="pc" id="bigp"></div></div>
+ <div class="banner ok" id="banner"></div></div>
+ <div id="acts"></div>
+ <div class="card"><h2>Níveis (m³)</h2><div id="lvgrid"></div><div class="sm">Toque no número para digitar o novo nível. Salva sozinho, com a hora de agora.</div></div>
+ <div class="card"><h2>Captação</h2><div id="capbox"></div><h2 style="margin-top:14px">Bombas</h2><div id="eqlist"></div></div>
+ <div class="card"><h2>Comunicação</h2><div id="comm"></div></div>
+ <div class="card"><h2>Pendências e turno</h2>
+  <label>Pendências / alertas (uma por linha)</label><textarea id="pend"></textarea>
+  <label>Reservatórios</label><select id="resok" class="st"></select>
+  <input type="text" id="restxt" placeholder="Qual está fechado?" style="margin-top:6px;display:none">
+  <div class="grid"><div><label>Final de turno</label><input type="text" id="wfrom"></div><div><label>ETA entregue para</label><input type="text" id="wto"></div></div></div>
+ <div class="card"><h2>Enviar</h2>
+  <button class="btn g" id="send">Enviar passagem de turno (WhatsApp)</button>
+  <div class="sm" style="margin-top:6px">Abre a lista do celular para escolher contato ou grupo.</div></div>
+ <details class="card" id="plancard"><summary>Próximas 24 horas</summary><div id="plantbl" class="sm">—</div><canvas id="cv" width="640" height="380"></canvas></details>
+</div>
+<div class="tab" id="t1">
+ <div class="card"><h2>Enviar histórico</h2>
+  <button class="btn g" data-exp="24">Últimas 24 horas</button><button class="btn g" data-exp="168">Última semana</button><button class="btn l" data-exp="0">Tudo</button>
+  <div class="sm" style="margin-top:6px">Gera um arquivo CSV pequeno (abre no Excel). Escolha o contato na lista do celular.</div></div>
+ <div class="card"><h2>Registros</h2><div id="hist" class="sm">—</div></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);const pad=n=>String(n).padStart(2,'0');
+const ST={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const DEF={b1:200,b2:140,iv:82,mj:80,ivon:1050,ivoff:1250,min:1000,al:750,cap:1300,f:1};
+const DM=[230,230,225,215,205,200,215,245,260,270,260,245,230,220,210,200,200,210,285,285,270,250,240,230];
+const LV=[['EE','ETA enterrado'],['EL','ETA elevado'],['CH','ETA Chorinho'],['TA','Timburi apoiado'],['TE','Timburi elevado'],['AA','Americana apoiado'],['AE','Americana elevado'],['PE','Patrimônio elevado']];
+const EQM=[['ivai','Ivaí'],['major','Major']];
+const EQALL=[['major','Major'],['ivai','Ivaí'],['elb1','Elevado ETA B1'],['elb2','Elevado ETA B2'],['chb1','Chorinho B1'],['chb2','Chorinho B2'],['timb','Timburi B2'],['amer','Americana B2'],['elev','Elevatória'],['boost','Booster']];
+const EQO=[['timb','Timburi B2'],['boost','Booster'],['amer','Americana B2'],['elb1','Elevado ETA B1'],['elb2','Elevado ETA B2'],['chb1','Chorinho B1'],['chb2','Chorinho B2'],['elev','Elevatória']];
+const ST4=[['auto','Automático'],['off','Manual - Desligado'],['man','Manual - Ligado']];
+const CM=[['dist','Distrito N. S. Aparecida'],['barro','Barro Preto'],['capt','Captação']];
+let cfg=Object.assign({},DEF,ST.get('cfg',{}));let live={b1:cfg.b1,b2:cfg.b2,iv:cfg.iv,mj:cfg.mj};
+const savecfg=()=>ST.set('cfg',cfg);
+// ---------- estado
+const T=(d,h,m)=>new Date(2026,11,d,h,m).toISOString();
+function seed(){
+ const L=(...a)=>Object.fromEntries(LV.map((x,i)=>[x[0],a[i]]));
+ const rd=[{t:T(7,0,23),nocal:1,lv:L(1079,111,250,147,47,214,43,46)},{t:T(7,3,2),nocal:1,lv:L(972,103,285,124,46,256,42,45)},{t:T(7,6,0),nocal:1,lv:L(1059,118,276,103,40,279,40,46)},
+ {t:T(7,12,0),nocal:1,lv:L(1038,99,259,140,46,233,45,46)},{t:T(7,18,0),nocal:1,lv:L(933,106,276,195,41,214,43,45)},{t:T(7,19,19),lv:L(893,111,273,145,40,198,46,48)}];
+ const ev=[{t:T(7,6,0),cap:'B1',iv:true,mj:false,qc:197,qi:82,qm:0},{t:T(7,12,0),cap:'B2',iv:true,mj:false,qc:132,qi:82,qm:0},{t:T(7,18,0),cap:'B2',iv:true,mj:true,qc:133,qi:82,qm:82},{t:T(7,19,19),cap:'B2',iv:true,mj:true,qc:133,qi:82,qm:81}];
+ const o={};[...EQM,...EQO].forEach(([k])=>o[k]={st:'auto'});o.boost.st='off';
+ return {rd,ev,cp:{b1:'off',b2:'on',q:133},eq:o,qi:82,qm:81,qe:{boost:0},turb:true,comm:{dist:true,barro:true,capt:true},
+  pend:'',
+  res:{ok:true,txt:''},who:{from:'João',to:''},cur:Object.fromEntries(LV.map(([k])=>[k,{v:rd[rd.length-1].lv[k],t:rd[rd.length-1].t}])),eqt:{}}}
+let S=ST.get('S6',null);if(!S||!S.rd){S=seed();ST.set('S6',S)}
+Object.values(S.eq).forEach(o=>{if(o.st==='dis')o.st='off'});S.qe=S.qe||{};
+const save=()=>ST.set('S6',S);
+// ---------- util
+const fmtH=d=>pad(d.getHours())+':'+pad(d.getMinutes());const fmtD=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1);
+const dias=['dom','seg','ter','qua','qui','sex','sáb'];
+const isPonta=d=>{const w=d.getDay();return w>=1&&w<=5&&d.getHours()>=18&&d.getHours()<21};
+function tick(){const d=new Date();$('clock').textContent=dias[d.getDay()]+' '+fmtD(d)+' '+fmtH(d)+(isPonta(d)?' · PONTA':'')}setInterval(tick,30000);tick();
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));$('t'+b.dataset.t).classList.add('on')});
+function tOf(id){const v=$(id).value;const n=new Date();if(!v)return n;const [h,m]=v.split(':').map(Number);const d=new Date(n);d.setHours(h,m,0,0);if(d-n>5*60e3)d.setDate(d.getDate()-1);return d}
+const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const upd=(id,iso)=>{const d=new Date(iso);$(id).textContent=' · atualizado '+(fmtD(d)===fmtD(new Date())?'':fmtD(d)+' ')+fmtH(d)};
+// ---------- helpers
+const fmtT2=iso=>{if(!iso)return '—';const d=new Date(iso);return '<b>'+fmtH(d)+'</b><br>'+fmtD(d)};
+const LIM={EE:[1500,1100,1250],EL:[150,90,120],CH:[300,250,290],TA:[300,100,295],TE:[50,40,49],AA:[300,275,290],AE:[50,40,48],PE:[50,'43 / 45',49]};
+const NOM={ivai:82,major:80,elb1:45,elb2:45,chb1:20,chb2:20,timb:185,amer:32};
+const nf=v=>v==null?'—':typeof v==='string'?v:Number(v).toLocaleString('pt-BR');
+const pct=(k,v)=>Math.max(0,Math.min(100,v/LIM[k][0]*100));
+const fmtT=iso=>{if(!iso)return '—';const d=new Date(iso);return (fmtD(d)===fmtD(new Date())?'':fmtD(d)+' ')+fmtH(d)};
+const rdEE=()=>S.rd.filter(r=>!r.only||r.only==='EE');
+const opts=(list,val)=>list.map(([k,n])=>'<option value="'+k+'"'+(k===val?' selected':'')+'>'+n+'</option>').join('');
+const CAP_ST=[['on','Ligada'],['off','Desligada'],['dis','Bloqueada']];
+const qv=k=>k==='ivai'?S.qi:k==='major'?S.qm:(S.qe||{})[k];
+const setQ=(k,v)=>{if(k==='ivai')S.qi=v;else if(k==='major')S.qm=v;else{S.qe=S.qe||{};S.qe[k]=v}};
+EQALL.forEach(([k])=>{if(S.eq[k].st==='off')setQ(k,0);else if(!qv(k))setQ(k,NOM[k]??null)});
+const en=k=>{const s=S.eq[k].st;return s==='auto'||s==='man'};
+// ---------- UI
+function renderLv(){$('lvgrid').innerHTML=LV.map(([k,n])=>{const c=S.cur[k],L=LIM[k];return '<div class="lvr"><div class="bar" id="bar_'+k+'" style="--p:'+(c?pct(k,c.v):0)+'%"><span class="bn">'+n+'</span><input type="number" inputmode="numeric" data-lv="'+k+'" value="'+(c?c.v:'')+'"></div><div class="tmv" id="tl_'+k+'">'+fmtT2(c&&c.t)+'</div><div class="lim"><span>Capac. '+nf(L[0])+'</span><span>Liga '+nf(L[1])+'</span><span>Desl. '+nf(L[2])+'</span></div></div>'}).join('')}
+function renderEq(){
+ const b=(k,n)=>'<div class="pb"><div class="sm">'+n+'</div><select class="st '+S.cp[k]+'" data-cp="'+k+'">'+opts(CAP_ST,S.cp[k])+'</select></div>';
+ const on=capNow()!=='0';
+ $('capbox').innerHTML='<div class="rw" style="grid-template-columns:1fr 1fr;border:0"><span class="nm">Turbidez da água</span><select class="st '+(S.turb?'off':'auto')+'" data-turb="1">'+opts([['n','Normal'],['a','Alta - só Bomba 2']],S.turb?'a':'n')+'</select></div><div class="cap3">'+b('b1','Bomba 1')+b('b2','Bomba 2')+'<div class="pb"><div class="sm">Vazão m³/h</div>'+(on?'<input type="number" inputmode="numeric" data-capq="1" value="'+(S.cp.q??'')+'">':'<input disabled value="0">')+'</div></div><div class="sm" style="margin-top:4px">Última mudança: '+fmtT(S.eqt.cap)+'</div>';
+ $('eqlist').innerHTML=EQALL.map(([k,n])=>{const st=S.eq[k].st;return '<div class="rw"><span class="nm">'+n+'</span><select class="st '+st+'" data-eq="'+k+'">'+opts(ST4,st)+'</select><input type="number" inputmode="numeric" class="qv" data-q="'+k+'" value="'+(qv(k)??'')+'" placeholder=""><span class="tm">'+fmtT2(S.eqt[k])+'</span></div>'}).join('');
+ $('comm').innerHTML=CM.map(([k,n])=>{const v=S.comm[k]?'t':'f';return '<div class="rw"><span class="nm">'+n+'</span><select class="st '+(v==='t'?'auto':'off')+'" data-cm="'+k+'" style="grid-column:span 2">'+opts([['t','Comunicando'],['f','Sem comunicação']],v)+'</select><span class="tm">'+fmtT2(S.eqt['c_'+k])+'</span></div>'}).join('');
+ $('resok').className='st '+(S.res.ok?'auto':'off');$('resok').innerHTML=opts([['t','Todos abertos'],['f','Algum fechado']],S.res.ok?'t':'f');$('restxt').style.display=S.res.ok?'none':'block'}
+// ---------- estado de bombas -> motor
+const running=(k)=>{const st=S.eq[k].st;const q=k==='ivai'?S.qi:S.qm;if(st==='man')return true;if(st==='off'||st==='dis')return false;if(q!=null)return q>10;return !!(S.ev.length&&S.ev[S.ev.length-1][k==='ivai'?'iv':'mj'])};
+const capNow=()=>S.cp.b1==='on'?'B1':S.cp.b2==='on'?'B2':'0';
+function stateAt(t){let e=S.ev[0];for(const x of S.ev)if(new Date(x.t)<=t)e=x;return e}
+function derive(){
+ cfg.lib={b1:S.cp.b1!=='dis',b2:S.cp.b2!=='dis',iv:S.eq.ivai.st!=='off',mj:S.eq.major.st!=='off'};
+ live={b1:cfg.b1,b2:cfg.b2,iv:cfg.iv,mj:cfg.mj};
+ if(S.cp.q>10){if(capNow()==='B1')live.b1=S.cp.q;else if(capNow()==='B2')live.b2=S.cp.q}
+ if(S.qi>10)live.iv=S.qi;if(S.qm>10)live.mj=S.qm}
+function pushEv(t){S.ev.push({t:t.toISOString(),cap:capNow(),iv:running('ivai'),mj:running('major'),qc:S.cp.q,qi:S.qi,qm:S.qm});S.ev.sort((a,b)=>new Date(a.t)-new Date(b.t))}
+// ---------- salvamento automático
+function lvSave(k,v,tm){const iso=tm.toISOString();S.cur[k]={v,t:iso};const lv={};LV.forEach(([x])=>lv[x]=S.cur[x]?S.cur[x].v:null);
+ S.rd.push({t:iso,lv,only:k});S.rd.sort((a,b)=>new Date(a.t)-new Date(b.t));
+ if(k==='EE'){const l=S.ev[S.ev.length-1];if(!l||new Date(l.t)<tm)pushEv(tm);refit()}
+ save();$('tl_'+k).innerHTML=fmtT2(iso);$('bar_'+k).style.setProperty('--p',pct(k,v)+'%');renderTop();replan();renderHist()}
+document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input[type=number]:not([disabled])'))setTimeout(()=>{try{e.target.select()}catch(x){}},0)});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{},tm=new Date(),iso=tm.toISOString();
+ if(d.lv){const v=parseFloat(t.value);if(isNaN(v)){t.value=S.cur[d.lv]?S.cur[d.lv].v:'';return}lvSave(d.lv,v,tm);return}
+ if(d.turb){S.turb=t.value==='a';save();after();renderEq();return}
+ if(d.cp){const k=d.cp,o=k==='b1'?'b2':'b1';S.cp[k]=t.value;if(t.value==='on'&&S.cp[o]==='on')S.cp[o]='off';const c=capNow();S.cp.q=c==='B1'?cfg.b1:c==='B2'?cfg.b2:0;S.eqt.cap=iso;pushEv(tm);save();after();return}
+ if(d.capq){S.cp.q=t.value===''?null:parseFloat(t.value);S.eqt.cap=iso;pushEv(tm);save();after();return}
+ if(d.eq){const k=d.eq,v=t.value;S.eq[k].st=v;S.eqt[k]=iso;if(v==='off')setQ(k,0);else if(!qv(k))setQ(k,NOM[k]??null);if(d.eq==='ivai'||d.eq==='major')pushEv(tm);save();after();return}
+ if(d.q){const v=t.value===''?null:parseFloat(t.value);setQ(d.q,v);S.eqt[d.q]=iso;if(d.q==='ivai'||d.q==='major')pushEv(tm);save();after();return}
+ if(d.cm){S.comm[d.cm]=t.value==='t';S.eqt['c_'+d.cm]=iso;save();after();return}
+ if(t.id==='resok'){S.res.ok=t.value==='t';save();renderEq();return}
+ if(['pend','restxt','wfrom','wto'].includes(t.id)){S.pend=$('pend').value;S.res.txt=$('restxt').value;S.who={from:$('wfrom').value,to:$('wto').value};save()}});
+function after(){renderEq();renderTop();replan();renderHist()}
+// ---------- calibração a partir do log
+function inflow(t1,t2){let s=0,x=new Date(t1);while(x<t2){const nx=new Date(Math.min(t2,x.getTime()+300e3));const e=stateAt(new Date((x.getTime()+nx.getTime())/2));
+ const fc=e.cap==='0'?0:(e.qc>10?e.qc:(e.cap==='B1'?cfg.b1:cfg.b2)),fi=e.iv?(e.qi>10?e.qi:cfg.iv):0,fm=e.mj?(e.qm>10?e.qm:cfg.mj):0;s+=(fc+fi+fm)*(nx-x)/3600e3;x=nx}return s}
+function refit(){const rd=rdEE();if(rd.length<2)return;const lastT=new Date(rd[rd.length-1].t);let sd=0,sa=0;
+ for(let i=1;i<rd.length;i++){const a=rd[i-1],b=rd[i];if(a.nocal||b.nocal)continue;const t1=new Date(a.t),t2=new Date(b.t),dt=(t2-t1)/3600e3;if(dt<0.5||dt>8||lastT-t2>12*3600e3)continue;
+  if(b.lv.EE>=cfg.cap-5||a.lv.EE>=cfg.cap-5)continue;
+  const dem=(inflow(t1,t2)-(b.lv.EE-a.lv.EE))/dt;let avg=0,n=0,x=new Date(t1);while(x<t2){avg+=DM[x.getHours()];n++;x=new Date(x.getTime()+3600e3)}avg=n?avg/n:DM[t1.getHours()];sd+=dem*dt;sa+=avg*dt}
+ if(sa>0){cfg.f=Math.round(Math.max(0.7,Math.min(1.4,sd/sa))*100)/100;savecfg()}}
+// ---------- motor de plano
+const flow=(cap,iv,mj)=>(cap==='B1'?live.b1:cap==='B2'?live.b2:0)+(iv?live.iv:0)+(mj?live.mj:0);
+function pickCap(d){const h=d.getHours(),night=(h>=22||h<6)||S.turb,L=cfg.lib;if(night){if(L.b2)return'B2';if(L.b1)return'B1'}else{if(L.b1)return'B1';if(L.b2)return'B2'}return'0'}
+function projMin(t,L,iv,mj,f,n){let x=new Date(t),l=L,m=L;for(let i=0;i<n;i++){const nx=new Date(x);nx.setMinutes(0,0,0);nx.setHours(nx.getHours()+1);const dt=Math.max((nx-x)/3600e3,0.05);l=Math.min(cfg.cap,l+(flow(pickCap(x),iv||isPonta(x),mj)-DM[x.getHours()]*f)*dt);m=Math.min(m,l);x=nx}return m}
+function proj(t,L,s,f){let x=new Date(t),l=L;const fl=flow(s.cap,s.iv,s.mj);while(x.getHours()<18){const nx=new Date(x);nx.setMinutes(0,0,0);nx.setHours(nx.getHours()+1);const dt=(nx-x)/3600e3;l=Math.min(cfg.cap,l+(fl-DM[x.getHours()]*f)*dt);x=nx}return l}
+function simulate(t0,L0,cur,f,hrs){const rows=[];let t=new Date(t0),L=L0,iv=cur.iv,mj=cur.mj,ivSince=-99,mjSince=-99,mjPre=false,k=0;const end=new Date(t0.getTime()+hrs*3600e3);
+ while(t<end){const nx=new Date(t);nx.setMinutes(0,0,0);nx.setHours(nx.getHours()+1);const dt=(Math.min(nx,end)-t)/3600e3;if(dt<0.05){t=nx;continue}
+  const h=t.getHours(),ponta=isPonta(t),cap=pickCap(t),alert=L<cfg.al,dnow=DM[h]*f;
+  if(cfg.lib.iv){const pred=projMin(t,L,false,mj,f,3);let want=iv;if(pred<cfg.min||L<cfg.ivon)want=true;else if(L>=cfg.ivoff)want=false;if(ponta)want=true;
+   if(want!==iv&&!ponta&&pred>=cfg.min){if(iv&&(k-ivSince)<2&&L<cfg.ivoff)want=true;if(!iv&&(k-ivSince)<3&&L>=cfg.min)want=false}
+   if(want!==iv){iv=want;ivSince=k}}else iv=false;
+  if(cfg.lib.mj){const pred2=projMin(t,L,iv,false,f,2);let want=mj;if(L<cfg.ivon||pred2<cfg.min)want=true;else if(L>=cfg.ivoff)want=false;if(ponta)want=pred2<cfg.min;if(want!==mj){mj=want;mjSince=k}}else mj=false;
+  if(alert){iv=cfg.lib.iv;mj=cfg.lib.mj}
+  const d=DM[h]*f;let fin=flow(cap,iv,mj);if(!alert&&L+(fin-d)*dt>cfg.cap-20&&mj){mj=false;fin=flow(cap,iv,mj)}if(!alert&&L+(fin-d)*dt>cfg.cap-20&&iv&&!ponta){iv=false;fin=flow(cap,iv,mj)}
+  const L2=Math.min(cfg.cap,L+(fin-d)*dt);rows.push({t:new Date(t),h,ponta,cap,iv,mj,L,L2,alert,dt});L=L2;t=nx;k++}return rows}
+const somaCur=()=>{const k=LV.map(x=>S.cur[x[0]]?S.cur[x[0]].v:null);return k.every(v=>v!=null)?k.reduce((a,b)=>a+b,0):null};
+const capTxt={B1:'Bomba 1',B2:'Bomba 2','0':'Desligada'};
+function renderTop(){const k=LV.map(x=>S.cur[x[0]]?S.cur[x[0]].v:null),ok=k.every(v=>v!=null),sm=ok?k.reduce((a,b)=>a+b,0):null;
+ $('bigv').textContent=sm!=null?sm:'—';const pp=sm!=null?Math.max(0,Math.min(100,sm/27)):0;document.querySelector('.last').style.setProperty('--p',pp+'%');
+ $('bigp').textContent=sm!=null?pp.toFixed(1).replace('.',',')+'% de 2.700 m³':'';
+ const ts=Object.values(S.cur).map(x=>+new Date(x.t));$('bigt').textContent=ts.length?'atualizado '+fmtT(new Date(Math.max(...ts)).toISOString()):''}
+function replan(){derive();const r=rdEE().slice(-1)[0],t0=new Date(r.t),now=new Date(),L0=r.lv.EE;
+ const age=Math.max(0,Math.min(12,(now-t0)/3600e3)),st0=stateAt(t0);
+ const all=simulate(t0,L0,{cap:st0.cap,iv:st0.iv,mj:st0.mj},cfg.f,24+Math.ceil(age));
+ let i0=all.findIndex(x=>new Date(x.t.getTime()+x.dt*3600e3)>now);if(i0<0)i0=0;
+ const rows=all.slice(i0,i0+24),first=rows[0],Lnow=first.L,min=Math.round(Math.min(...rows.map(x=>x.L2))),ageH=(now-t0)/3600e3;
+ const soma=somaCur(),ref=ageH<=2?L0:Lnow;let b='',cls='ok';
+ if(ref<cfg.al||(soma!=null&&soma<1400)){cls='bad';b='<b>ALERTA</b><br>Ligar todas as bombas e avisar a gestão.'}
+ else if(ref<cfg.min){cls='warn';b='<b>Abaixo da faixa</b> ('+Math.round(ref)+' m³).<br>Major e Ivaí ligados (liga em 1.100, desliga em 1.250).'}
+ else if(ref>=cfg.ivoff+30){cls='warn';b='<b>Acima da faixa</b> ('+Math.round(ref)+' m³).<br>Extravasa em '+cfg.cap+'.'}
+ else if(min<cfg.min){cls='warn';b='<b>Previsão 24 h:</b> chega a '+min+' m³, abaixo de '+cfg.min+'.'}
+ else b='<b>Previsão 24 h:</b> nível dentro da faixa.<br>Mínimo previsto: '+min+' m³.';
+ if(ageH>2)b+='<div class="sm" style="margin-top:4px;color:inherit">Leitura de '+Math.floor(ageH)+' h. Digite uma nova.</div>';
+ $('banner').className='banner '+cls;$('banner').innerHTML=b;
+ const curCap=capNow(),a=[];
+ if(first.cap!==curCap)a.push('AGORA: '+(first.cap==='0'?'desligar a captação':curCap==='0'?'ligar a captação na '+capTxt[first.cap]:'trocar a captação para a '+capTxt[first.cap]));
+ if(first.mj&&!en('major'))a.push('AGORA: habilitar o Major');if(!first.mj&&en('major'))a.push('AGORA: desabilitar o Major');
+ if(first.iv&&!en('ivai')&&S.eq.ivai.st!=='off')a.push('AGORA: habilitar o Ivaí');
+ let html=a.length?a.map(x=>'<div class="act">'+x+'</div>').join(''):'<div class="act s">Agora: manter como está.</div>';
+ let p={cap:first.cap},cnt=0;for(const x of rows.slice(1)){if(x.cap!==p.cap&&cnt<3){html+='<div class="act">Às '+pad(x.h)+':00 · captação → '+capTxt[x.cap]+'</div>';cnt++}p={cap:x.cap}}
+ const wd=now.getDay();if(wd>=1&&wd<=5&&(now.getHours()<17||(now.getHours()===17&&now.getMinutes()<45)))html+='<div class="act">Às 17:45 · Timburi em manual (ligado) até o limite, antes da ponta</div>';
+ $('acts').innerHTML=html;
+ let Tb='<table><tr><th>Hora</th><th>Captação</th><th>Ivaí</th><th>Major</th><th>Nível</th></tr>',q={cap:curCap,mj:en('major')};
+ const ivon=cfg.lib.iv;
+ rows.forEach(x=>{const c=(x.cap!==q.cap||x.mj!==q.mj),cl=x.L2<cfg.min?(x.L2<cfg.al?'l1':'l2'):'';
+  Tb+='<tr class="'+(c?'ch':x.ponta?'pt':'')+'"><td>'+pad(x.h)+':00'+(x.ponta?' P':'')+'</td><td>'+(x.cap==='0'?'OFF':x.cap)+'</td><td class="'+(ivon?'on1':'off1')+'">'+(ivon?'ON':'OFF')+'</td><td class="'+(x.mj?'on1':'off1')+'">'+(x.mj?'ON':'OFF')+'</td><td class="'+cl+'">'+Math.round(x.L2)+'</td></tr>';q={cap:x.cap,mj:x.mj}});
+ $('plantbl').innerHTML=Tb+'</table><div class="sm" style="margin-top:6px">ON = automático. OFF = desligado ou bloqueado. Nível ao fim de cada hora. P = ponta. Linha amarela = troca.</div>';chart(rows,Lnow)}
+function chart(rows,L0){const c=$('cv'),x=c.getContext('2d'),W=c.width,H=c.height;x.clearRect(0,0,W,H);const lo=700,hi=1350,X=i=>40+(W-50)*i/rows.length,Y=v=>H-24-(H-40)*(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo);
+ x.font='16px sans-serif';[750,1000,1100,1250,1300].forEach(v=>{x.beginPath();x.moveTo(40,Y(v));x.lineTo(W-6,Y(v));x.strokeStyle=v===750?'#c0392b':v===1000?'#e08e0b':'#dfe7ef';x.stroke();x.fillStyle='#678';x.fillText(v,2,Y(v)+5)});
+ rows.forEach((r,i)=>{if(r.ponta){x.fillStyle='rgba(255,150,60,.15)';x.fillRect(X(i),8,X(i+1)-X(i),H-32)}});
+ x.strokeStyle='#0b3b66';x.lineWidth=3;x.beginPath();x.moveTo(X(0),Y(L0));rows.forEach((r,i)=>x.lineTo(X(i+1),Y(r.L2)));x.stroke();x.fillStyle='#567';rows.forEach((r,i)=>{if(i%4===0)x.fillText(pad(r.t.getHours())+'h',X(i)-8,H-4)})}
+// ---------- passagem de turno / histórico / envio
+const qx=k=>qv(k)>10&&S.eq[k].st!=='off'?' · '+qv(k)+' m³/h':'';
+function eqLine(label,st,extra){const m={auto:['🟢','automático'],man:['🟢','manual - ligado'],off:['🔴','manual - desligado']}[st];return m[0]+' '+label+': '+m[1]+(extra||'')}
+function passagem(){const t=new Date(Math.max(...Object.values(S.cur).map(x=>+new Date(x.t)))),L=[];
+ L.push('📋 PASSAGEM DE TURNO – ETA','👷 Final de turno: '+(S.who.from||''),'━━━━━━━━━━━━━━━','⚙️ SISTEMA OPERACIONAL');
+ L.push(eqLine('Timburi B2',S.eq.timb.st,qx('timb')));L.push(eqLine('Booster',S.eq.boost.st,S.eq.boost.st==='off'?' — 🚫 NÃO LIGAR!':''));
+ L.push(eqLine('Major',S.eq.major.st,qx('major')));L.push(eqLine('Ivaí',S.eq.ivai.st,qx('ivai')));
+ const cp=S.cp;L.push(cp.b1==='on'||cp.b2==='on'?'🟢 Captação: '+(cp.b1==='on'?'B1':'B2')+(cp.q!=null?' '+cp.q+'m3':''):'🔴 Captação: desligada');
+ if(cp.b1==='dis')L.push('⚠️ Bomba 1 bloqueada ⚠️');if(cp.b2==='dis')L.push('⚠️ não colocar na bomba 2 até segunda ordem ⚠️');
+ L.push(eqLine('Americana B2',S.eq.amer.st,qx('amer')),eqLine('Elevado ETA B1',S.eq.elb1.st,qx('elb1')),eqLine('Elevado ETA B2',S.eq.elb2.st,qx('elb2')),eqLine('Chorinho B1',S.eq.chb1.st,qx('chb1')),eqLine('Chorinho B2',S.eq.chb2.st,qx('chb2')),eqLine('Elevatória',S.eq.elev.st,qx('elev')));
+ L.push('━━━━━━━━━━━━━━━','📡 COMUNICAÇÃO');CM.forEach(([k,n])=>L.push((S.comm[k]?'✅ ':'❌ ')+n+(S.comm[k]?': comunicando.':': SEM comunicação.')));
+ L.push('━━━━━━━━━━━━━━━','⚠️ PENDÊNCIAS / ALERTAS');(S.pend||'').split('\n').filter(x=>x.trim()).forEach(x=>L.push('▫️ '+x.replace(/^▫️\s*/,'')));
+ L.push('','🔓RESERVATÓRIOS',S.res.ok?'Todos abertos':'ATENÇÃO, fechado: '+(S.res.txt||''),'━━━━━━━━━━━━━━━','📊 NÍVEIS ('+dias[t.getDay()]+' '+fmtD(t)+' '+fmtH(t)+')');
+ LV.forEach(([k,n])=>L.push(n+': '+(S.cur[k]?S.cur[k].v:'—')+' m3'));L.push('━━━━━━━━━━━━━━━','👷 ETA entregue para: '+(S.who.to||''));return L.join('\n')}
+$('send').onclick=async()=>{const txt=passagem();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')};
+function csv(hours){const since=hours?Date.now()-hours*3600e3:0,rows=[['tipo','data','hora',...LV.map(x=>x[0]),'captacao','ivai','major','q_captacao','q_ivai','q_major','soma']];
+ const items=[...S.rd.map(r=>({t:r.t,k:'nivel',r})),...S.ev.map(e=>({t:e.t,k:'status',e}))].filter(x=>new Date(x.t)>=since).sort((a,b)=>new Date(a.t)-new Date(b.t));
+ items.forEach(x=>{const d=new Date(x.t),b=[x.k,d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),fmtH(d)];
+  if(x.r){LV.forEach(([k])=>b.push(x.r.lv[k]??''));b.push('','','','','','');const v=LV.map(([k])=>x.r.lv[k]);b.push(v.every(z=>z!=null)?v.reduce((a,c)=>a+c,0):'')}
+  else{LV.forEach(()=>b.push(''));b.push(x.e.cap,x.e.iv?1:0,x.e.mj?1:0,x.e.qc??'',x.e.qi??'',x.e.qm??'','')}rows.push(b)});
+ return '﻿'+rows.map(r=>r.join(';')).join('\n')}
+document.querySelectorAll('[data-exp]').forEach(b=>b.onclick=async()=>{const h=+b.dataset.exp,name='Nivel_ETA_'+(h===24?'24h':h===168?'semana':'tudo')+'_'+new Date().toISOString().slice(0,10)+'.csv',f=new File([csv(h)],name,{type:'text/csv'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click()});
+function renderHist(){const items=[...S.rd.map(r=>({t:r.t,k:'nivel',r})),...S.ev.map(e=>({t:e.t,k:'status',e}))].sort((a,b)=>new Date(b.t)-new Date(a.t)).slice(0,60);
+ $('hist').innerHTML=items.map(x=>{const d=new Date(x.t),h='<b>'+fmtD(d)+' '+fmtH(d)+'</b> · ';return '<div class="hrow">'+h+(x.r?(x.r.only?'nível '+LV.find(z=>z[0]===x.r.only)[1]+': <b>'+x.r.lv[x.r.only]+'</b>':'níveis: enterrado <b>'+x.r.lv.EE+'</b>, elevado '+x.r.lv.EL+', Chorinho '+x.r.lv.CH):'bombas: captação '+(x.e.cap==='0'?'desligada':x.e.cap)+(x.e.qc?' ('+x.e.qc+')':'')+' · Ivaí '+(x.e.iv?'on':'off')+' · Major '+(x.e.mj?'on':'off'))+'</div>'}).join('')||'Sem registros.'}
+// ---------- ajustes
+// ---------- início
+$('pend').value=S.pend;$('restxt').value=S.res.txt||'';$('wfrom').value=S.who.from||'';$('wto').value=S.who.to||'';
+renderLv();renderEq();refit();renderTop();replan();renderHist();
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script></body></html>
