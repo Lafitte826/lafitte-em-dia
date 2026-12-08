@@ -102,15 +102,15 @@ const T=(d,h,m)=>new Date(2026,11,d,h,m).toISOString();
 function seed(){
  const L=(...a)=>Object.fromEntries(LV.map((x,i)=>[x[0],a[i]]));
  const rd=[{t:T(7,0,23),nocal:1,lv:L(1079,111,250,147,47,214,43,46)},{t:T(7,3,2),nocal:1,lv:L(972,103,285,124,46,256,42,45)},{t:T(7,6,0),nocal:1,lv:L(1059,118,276,103,40,279,40,46)},
- {t:T(7,12,0),nocal:1,lv:L(1038,99,259,140,46,233,45,46)},{t:T(7,18,0),nocal:1,lv:L(933,106,276,195,41,214,43,45)},{t:T(7,19,19),lv:L(893,111,273,145,40,198,46,48)}];
- const ev=[{t:T(7,6,0),cap:'B1',iv:true,mj:false,qc:197,qi:82,qm:0},{t:T(7,12,0),cap:'B2',iv:true,mj:false,qc:132,qi:82,qm:0},{t:T(7,18,0),cap:'B2',iv:true,mj:true,qc:133,qi:82,qm:82},{t:T(7,19,19),cap:'B2',iv:true,mj:true,qc:133,qi:82,qm:81}];
+ {t:T(7,12,0),nocal:1,lv:L(1038,99,259,140,46,233,45,46)},{t:T(7,18,0),nocal:1,lv:L(933,106,276,195,41,214,43,45)},{t:T(7,19,19),lv:L(893,111,273,145,40,198,46,48)},{t:T(7,21,6),lv:L(987,91,273,225,44,184,46,48)}];
+ const ev=[{t:T(7,6,0),cap:'B1',iv:true,mj:false,qc:197,qi:82,qm:0},{t:T(7,12,0),cap:'B2',iv:true,mj:false,qc:132,qi:82,qm:0},{t:T(7,18,0),cap:'B2',iv:true,mj:true,qc:133,qi:82,qm:82},{t:T(7,19,19),cap:'B2',iv:true,mj:true,qc:133,qi:82,qm:81},{t:T(7,21,6),cap:'B2',iv:true,mj:true,qc:132,qi:83,qm:81}];
  const o={};[...EQM,...EQO].forEach(([k])=>o[k]={st:'auto'});o.boost.st='off';
- return {rd,ev,cp:{b1:'off',b2:'on',q:133},eq:o,qi:82,qm:81,qe:{boost:0},turb:true,comm:{dist:true,barro:true,capt:true},
+ return {rd,ev,cp:{b1:'off',b2:'on',q:132},eq:o,qi:83,qm:81,qe:{boost:0},turb:true,comm:{dist:true,barro:true,capt:true},
   pend:'',
   res:{ok:true,txt:''},who:{from:'João',to:''},cur:Object.fromEntries(LV.map(([k])=>[k,{v:rd[rd.length-1].lv[k],t:rd[rd.length-1].t}])),eqt:{}}}
-let S=ST.get('S6',null);if(!S||!S.rd){S=seed();ST.set('S6',S)}
+let S=ST.get('S7',null);if(!S||!S.rd){S=seed();ST.set('S7',S)}
 Object.values(S.eq).forEach(o=>{if(o.st==='dis')o.st='off'});S.qe=S.qe||{};
-const save=()=>ST.set('S6',S);
+const save=()=>ST.set('S7',S);
 // ---------- util
 const fmtH=d=>pad(d.getHours())+':'+pad(d.getMinutes());const fmtD=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1);
 const dias=['dom','seg','ter','qua','qui','sex','sáb'];
