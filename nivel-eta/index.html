@@ -61,6 +61,7 @@ select.st.auto,select.st.man,select.st.on{background:var(--green)}select.st.off{
 </nav>
 <main>
 <div class="tab on" id="t0">
+ <div id="upd" style="display:none;background:#1c7ed6;color:#fff;border-radius:12px;padding:12px;margin-bottom:12px;text-align:center;font-weight:700" onclick="location.reload()">Nova versão disponível. Toque aqui para atualizar.</div>
  <div class="top"><div class="card last"><div class="sm">Total da rede<br>8 reservatórios</div><div><span class="big" id="bigv">—</span><span class="un"> m³</span></div><div class="sm" id="bigt"></div><div class="pc" id="bigp"></div></div>
  <div class="banner ok" id="banner"></div></div>
  <div id="acts"></div>
@@ -87,7 +88,9 @@ select.st.auto,select.st.man,select.st.on{background:var(--green)}select.st.off{
 </div>
 </main>
 <script>
-const $=id=>document.getElementById(id);const pad=n=>String(n).padStart(2,'0');
+const $=id=>document.getElementById(id);const VER='2026-12-08a';
+async function chkVer(){try{const r=await fetch('index.html?'+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)$('upd').style.display='block'}catch(e){}}
+setInterval(chkVer,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});const pad=n=>String(n).padStart(2,'0');
 const ST={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const DEF={b1:200,b2:140,iv:82,mj:80,ivon:1050,ivoff:1250,min:1000,al:750,cap:1300,f:1};
 const DM=[230,230,225,215,205,200,215,245,260,270,260,245,230,220,210,200,200,210,285,285,270,250,240,230];
