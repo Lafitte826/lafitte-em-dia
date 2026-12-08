@@ -80,7 +80,7 @@ select.st.auto,select.st.man,select.st.on{background:var(--green)}select.st.off{
   <div class="grid"><div><button class="btn l" id="ph1" style="margin-top:0">Anexar da galeria: tela de níveis</button><div id="pv1" class="sm" style="text-align:center;margin-top:4px"></div></div><div><button class="btn l" id="ph2" style="margin-top:0">Anexar da galeria: tela de vazões</button><div id="pv2" class="sm" style="text-align:center;margin-top:4px"></div></div></div>
   <input type="file" accept="image/jpeg,image/png" id="pf1" style="display:none"><input type="file" accept="image/jpeg,image/png" id="pf2" style="display:none">
   <button class="btn g" id="send">Enviar passagem de turno (WhatsApp)</button><div id="sendmsg" class="sm" style="margin-top:6px;color:#d64541;font-weight:700"></div>
-  <div class="sm" style="margin-top:6px">Primeiro tire as fotos das duas telas com a câmera do celular (elas ficam na galeria). Aqui, anexe da galeria; a data e a hora entram na imagem. Depois toque para enviar. O histórico das últimas 24 h vai junto, em planilha. Abre a lista do celular para escolher contato ou grupo.</div></div>
+  <div class="sm" style="margin-top:6px">Primeiro tire as fotos das duas telas com a câmera do celular (elas ficam na galeria). Aqui, anexe da galeria; a data e a hora entram na imagem. Depois toque para enviar. A planilha do histórico não vai mais junto; envie-a pela aba Histórico. Abre a lista do celular para escolher contato ou grupo.</div></div>
  <details class="card" id="plancard"><summary>Próximas 24 horas</summary><div id="plantbl" class="sm">—</div><canvas id="cv" width="640" height="380"></canvas></details>
 </div>
 <div class="tab" id="t1">
@@ -108,7 +108,7 @@ select.st.auto,select.st.man,select.st.on{background:var(--green)}select.st.off{
 </div>
 </main>
 <script>
-const $=id=>document.getElementById(id);const VER='2026-12-08i';
+const $=id=>document.getElementById(id);const VER='2026-12-08j';
 async function chkVer(){try{const r=await fetch('index.html?'+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)$('upd').style.display='block'}catch(e){}}
 setInterval(chkVer,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});const pad=n=>String(n).padStart(2,'0');
 const ST={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -274,16 +274,15 @@ function stamp(file,n){return new Promise(res=>{const im=new Image(),u=URL.creat
  const d=new Date(),t=pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+fmtH(d),fs=Math.max(18,Math.round(w/32));x.font='bold '+fs+'px sans-serif';const tw=x.measureText(t).width;x.fillStyle='rgba(0,0,0,.7)';x.fillRect(0,0,tw+24,fs+18);x.fillStyle='#fff';x.textBaseline='top';x.fillText(t,12,8);
  URL.revokeObjectURL(u);c.toBlob(b=>res(new File([b],'Nivel_ETA_'+(n===1?'niveis':'vazoes')+'_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+'.jpg',{type:'image/jpeg'})),'image/jpeg',.82)};im.onerror=()=>res(null);im.src=u})}
 [1,2].forEach(n=>{$('ph'+n).onclick=()=>$('pf'+n).click();$('pf'+n).onchange=async e=>{const f=e.target.files[0];if(!f)return;const r=await stamp(f,n);PH[n]=r;$('pv'+n).textContent=r?'✔ foto com data e hora':'';$('ph'+n).classList.toggle('g',!!r);e.target.value=''}});
-$('send').onclick=async()=>{const txt=passagem(),ph=[PH[1],PH[2]].filter(Boolean);try{const tf=await window.trImgFile();if(tf)ph.push(tf)}catch(e){}const txtA=txt+'\n📎 '+ph.length+' imagem(ns) anexa(s) · app '+VER,txtN=txt+'\n📎 sem imagens · app '+VER,csvf=new File([csv(24)],'Nivel_ETA_24h_'+new Date().toISOString().slice(0,10)+'.csv',{type:'text/csv'}),msg=$('sendmsg');msg.textContent='';
+$('send').onclick=async()=>{const txt=passagem(),ph=[PH[1],PH[2]].filter(Boolean);try{const tf=await window.trImgFile();if(tf)ph.push(tf)}catch(e){}
+ const txtA=txt+'\n📎 '+ph.length+' imagem(ns) anexa(s) · app '+VER,txtN=txt+'\n📎 sem imagens · app '+VER,msg=$('sendmsg');msg.textContent='';
  const clear=()=>{[1,2].forEach(n=>{PH[n]=null;$('pv'+n).textContent='';$('ph'+n).classList.remove('g')})};
  const can=f=>{try{return navigator.canShare&&navigator.canShare({files:f})}catch(e){return false}};
  try{
   if(navigator.share){
-   if(ph.length&&can([...ph,csvf])){await navigator.share({files:[...ph,csvf],text:txtA});clear();return}
-   if(ph.length&&can(ph)){await navigator.share({files:ph,text:txtA});clear();msg.textContent='Fotos enviadas. A planilha não pôde ir junto: use Histórico > Enviar histórico.';return}
-   if(!ph.length&&can([csvf])){await navigator.share({files:[csvf],text:txtN});if(!ph.length)msg.textContent='Enviado sem fotos (nenhuma foto anexada).';return}
-   await navigator.share({text:txtN});msg.textContent=ph.length?'O celular não aceitou enviar as fotos por este botão. Mande as fotos pela galeria do WhatsApp.':'Enviado sem fotos (nenhuma foto anexada).';return}
- }catch(e){if(e&&e.name==='AbortError')return;msg.textContent='Falhou o envio das fotos: '+(e&&e.name||'erro')+'. Texto enviado sem fotos.'}
+   if(ph.length&&can(ph)){await navigator.share({files:ph,text:txtA});clear();return}
+   await navigator.share({text:txtN});msg.textContent=ph.length?'O celular não aceitou enviar as imagens por este botão. Mande as fotos pela galeria do WhatsApp.':'Enviado sem imagens (nenhuma foto anexada).';return}
+ }catch(e){if(e&&e.name==='AbortError')return;msg.textContent='Falhou o envio das imagens: '+(e&&e.name||'erro')+'. Texto enviado sem imagens.'}
  window.open('https://wa.me/?text='+encodeURIComponent(txtN),'_blank')};
 function csv(hours){const since=hours?Date.now()-hours*3600e3:0,rows=[['tipo','data','hora',...LV.map(x=>x[0]),'captacao','ivai','major','q_captacao','q_ivai','q_major','soma','item','valor']];
  const items=[...S.rd.map(r=>({t:r.t,k:'nivel',r})),...S.ev.map(e=>({t:e.t,k:'status',e})),...(S.log||[]).map(l=>({t:l.t,k:l.k,l}))].filter(x=>new Date(x.t)>=since).sort((a,b)=>new Date(a.t)-new Date(b.t));
