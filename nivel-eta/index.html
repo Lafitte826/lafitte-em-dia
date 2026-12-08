@@ -108,7 +108,7 @@ select.st.auto,select.st.man,select.st.on{background:var(--green)}select.st.off{
 </div>
 </main>
 <script>
-const $=id=>document.getElementById(id);const VER='2026-12-08j';
+const $=id=>document.getElementById(id);const VER='2026-12-08k';
 async function chkVer(){try{const r=await fetch('index.html?'+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)$('upd').style.display='block'}catch(e){}}
 setInterval(chkVer,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});const pad=n=>String(n).padStart(2,'0');
 const ST={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -318,6 +318,7 @@ $('g_d').innerHTML=DY.map(f=>'<div><label>'+f[1]+'</label><input type="text" inp
 
 const PAC=[[10,9.49],[15,10.05],[20,10.61],[25,11.17],[30,11.73],[40,13.96],[50,15.64],[60,15.64],[70,17.87],[80,19.55],[90,20.11],[100,21.23],[110,22.34],[120,23.46],[130,23.46],[140,24.58],[150,25.14],[160,25.14],[170,25.14],[180,25.14],[190,25.7],[200,25.7],[250,26.81],[270,27.37],[300,29.05],[330,29.61],[350,30.73],[370,31.28],[400,31.84],[420,32.96],[440,34.64],[460,35.2],[490,35.75],[520,36.87],[550,37.99],[600,39.11],[700,40.22],[800,41.9],[900,42.46],[1000,43.58],[1200,44.69]];
 const pac=t=>{const n=parseFloat(String(t).replace(',','.'));if(isNaN(n)||n>1200)return null;for(const r of PAC)if(n<=r[0])return r[1];return null};
+const fmtV=v=>String(v==null?'':v).trim().replace('.',',').replace(/^,/,'0,');
 const f2=x=>x.toFixed(2).replace('.',',');
 const LM={tt:v=>v>1?'b':'',tc:v=>v>15?'b':'',tp:v=>(v<6||v>9.5)?'b':'',tf:v=>v>1.5?'b':(v<.6||v>.8)?'w':'',tl:v=>(v<.2||v>5)?'b':'',dt:v=>v>5?'b':v>3?'w':'',cp:v=>(v<5.5||v>8)?'b':'',nt:v=>v>1000?'o':v>500?'y':''};
 const QC={b:'#f8c9c4',w:'#fff1c2',y:'#ffe066',o:'#f6a04d'};
@@ -335,7 +336,7 @@ function fill(){const r=(day().h[$('trh').value])||{},dd=day().d;
  $('trobs').value=dd.obs||'';$('trdl').textContent=dl();tab()}
 function tab(){try{chart()}catch(e){}const D=S.tr[$('trd').value],ks=F.map(f=>f[0]);
  $('trtab').innerHTML='<table><tr><th>Hora</th>'+F.map(f=>'<th>'+({pr:'PAC real',ta:'Ar',th:'H₂O',nt:'N.Turb',nc:'N.Cor',np:'N.pH',cp:'Coag',dt:'Dec',ft:'Filt',tt:'T.Turb',tc:'T.Cor',tp:'T.pH',tf:'Flú',tl:'Clo'})[f[0]]+'</th>').join('')+'<th>PAC ind.</th></tr>'+
- hh.map(h=>{const r=(D&&D.h[h])||{};const m=pac(r.nt);return '<tr data-h="'+h+'" class="'+(h===$('trh').value?'sel':'')+'"><td>'+h+':00</td>'+ks.map(k=>{const q=qk(k,r[k]);return '<td'+(q?' style="background:'+QC[q]+'"':'')+'>'+(r[k]??'')+'</td>'}).join('')+'<td>'+(m==null?'':f2(m*.36))+'</td></tr>'}).join('')+'</table>'}
+ hh.map(h=>{const r=(D&&D.h[h])||{};const m=pac(r.nt);return '<tr data-h="'+h+'" class="'+(h===$('trh').value?'sel':'')+'"><td>'+h+':00</td>'+ks.map(k=>{const q=qk(k,r[k]);return '<td'+(q?' style="background:'+QC[q]+'"':'')+'>'+fmtV(r[k])+'</td>'}).join('')+'<td>'+(m==null?'':f2(m*.36))+'</td></tr>'}).join('')+'</table>'}
 $('trsave').onclick=()=>{const r=row();document.querySelectorAll('[data-trf]').forEach(i=>{if(i.value.trim()!==''&&(r[i.dataset.trf]==null||r[i.dataset.trf]==='')){r[i.dataset.trf]=i.value.trim();logE('tratamento',dl()+' '+$('trh').value+':00 · '+NM[i.dataset.trf],i.value.trim())}i.classList.remove('sug')});save();tab();const b=$('trsave');b.textContent='✔ Salvo';setTimeout(()=>b.textContent='Salvar leitura',1500)};
 $('trd').onchange=fill;$('trh').onchange=fill;
 $('trtab').onclick=e=>{const t=e.target.closest('tr[data-h]');if(t){$('trh').value=t.dataset.h;fill();$('trd').scrollIntoView({behavior:'smooth'})}};
@@ -343,7 +344,7 @@ document.getElementById('t2').addEventListener('input',e=>{const t=e.target,v=t.
  if(t.dataset.trf){colr(t);if(t.dataset.trf==='nt')$('pacrec').textContent=recTxt(v)||'Informe a turbidez in natura para ver a dose indicada.';t.classList.remove('sug');row()[t.dataset.trf]=v;if(!v)delete row()[t.dataset.trf];save();tab()}
  else if(t.dataset.trd){day().d[t.dataset.trd]=v;save()}
  else if(t.id==='trobs'){day().d.obs=t.value;save()}});
-document.getElementById('t2').addEventListener('change',e=>{const t=e.target,v=t.value.trim();
+document.getElementById('t2').addEventListener('change',e=>{const t=e.target;if(t.dataset.trf||t.dataset.trd){t.value=fmtV(t.value);if(t.dataset.trf)row()[t.dataset.trf]=t.value;else if(t.dataset.trd)day().d[t.dataset.trd]=t.value;colr&&t.dataset.trf&&colr(t);save();tab()}const v=t.value.trim();
  if(t.dataset.trf)logE('tratamento',dl()+' '+$('trh').value+':00 · '+NM[t.dataset.trf],v);
  else if(t.dataset.trd)logE('tratamento',dl()+' · '+NM[t.dataset.trd],v);
  else if(t.id==='trobs')logE('tratamento',dl()+' · Observações',t.value.replace(/\n/g,' | '));
@@ -389,7 +390,7 @@ function trCanvas(){const now=Date.now(),cols=[['Ar','ta'],['H₂O','th'],['Turb
   g.fillStyle='#17283a';g.font='bold 20px sans-serif';g.fillText(pad(x.d.getDate())+'/'+pad(x.d.getMonth()+1)+'  '+pad(x.d.getHours())+':00',x0/2,y+rh/2);
   cols.forEach((cc,j)=>{const v=x.r[cc[1]];const cx=x0+j*cw;
    let v2=v;if(cc[1]==='_rec'){const m=pac(x.r.nt);v2=m==null?null:f2(m*.36)}
-   if(v2!=null&&v2!==''){const q=qk(cc[1],v2);if(q){g.fillStyle=QC[q];g.fillRect(cx+1,y+1,cw-2,rh-1)}g.fillStyle='#17283a';g.font=(q?'bold ':'')+'20px sans-serif';g.fillText(String(v2),cx+cw/2,y+rh/2)}});});
+   if(v2!=null&&v2!==''){const q=qk(cc[1],v2);if(q){g.fillStyle=QC[q];g.fillRect(cx+1,y+1,cw-2,rh-1)}g.fillStyle='#17283a';g.font=(q?'bold ':'')+'20px sans-serif';g.fillText(fmtV(v2),cx+cw/2,y+rh/2)}});});
  g.strokeStyle='#8a97a5';[0,2,5,6,7,8,13,15].forEach(k=>{const x=x0+k*cw;g.beginPath();g.moveTo(x,top);g.lineTo(x,H-54);g.stroke()});
  g.textAlign='left';g.fillStyle='#678';g.font='16px sans-serif';g.fillText('Turbidez in natura: amarelo acima de 500, laranja acima de 1000. Vermelho: fora do limite (Portaria 888/2021 e recomendações operacionais).',12,H-34);g.fillText('Amarelo-claro: fora do ideal (flúor fora de 0,6–0,8; decantador acima de 3). PAC ind. = dose da tabela da química. Vazio = não medido.',12,H-12);
  return c}
