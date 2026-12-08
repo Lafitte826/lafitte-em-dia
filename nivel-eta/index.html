@@ -76,7 +76,7 @@ select.st.auto,select.st.man,select.st.on{background:var(--green)}select.st.off{
   <div class="grid"><div><button class="btn l" id="ph1" style="margin-top:0">Foto: tela de níveis</button><div id="pv1" class="sm" style="text-align:center;margin-top:4px"></div></div><div><button class="btn l" id="ph2" style="margin-top:0">Foto: tela de vazões</button><div id="pv2" class="sm" style="text-align:center;margin-top:4px"></div></div></div>
   <input type="file" accept="image/*" capture="environment" id="pf1" style="display:none"><input type="file" accept="image/*" capture="environment" id="pf2" style="display:none">
   <button class="btn g" id="send">Enviar passagem de turno (WhatsApp)</button>
-  <div class="sm" style="margin-top:6px">Tire as fotos das duas telas (data e hora entram na imagem), depois toque para enviar. Abre a lista do celular para escolher contato ou grupo.</div></div>
+  <div class="sm" style="margin-top:6px">Tire as fotos das duas telas (data e hora entram na imagem), depois toque para enviar. O histórico das últimas 24 h vai junto, em planilha. Abre a lista do celular para escolher contato ou grupo.</div></div>
  <details class="card" id="plancard"><summary>Próximas 24 horas</summary><div id="plantbl" class="sm">—</div><canvas id="cv" width="640" height="380"></canvas></details>
 </div>
 <div class="tab" id="t1">
@@ -135,6 +135,7 @@ const CAP_ST=[['on','Ligada'],['off','Desligada'],['dis','Bloqueada']];
 const qv=k=>k==='ivai'?S.qi:k==='major'?S.qm:(S.qe||{})[k];
 const setQ=(k,v)=>{if(k==='ivai')S.qi=v;else if(k==='major')S.qm=v;else{S.qe=S.qe||{};S.qe[k]=v}};
 EQALL.forEach(([k])=>{if(S.eq[k].st==='off')setQ(k,0);else if(!qv(k))setQ(k,NOM[k]??null)});
+S.log=S.log||[];const logE=(k,n,v,iso)=>{const q=S.log[S.log.length-1];if(q&&q.k===k&&q.n===n&&q.v===v)return;S.log.push({t:iso||new Date().toISOString(),k,n,v})};
 const en=k=>{const s=S.eq[k].st;return s==='auto'||s==='man'};
 // ---------- UI
 function renderLv(){$('lvgrid').innerHTML=LV.map(([k,n])=>{const c=S.cur[k],L=LIM[k];return '<div class="lvr"><div class="bar" id="bar_'+k+'" style="--p:'+(c?pct(k,c.v):0)+'%"><span class="bn">'+n+'</span><input type="number" inputmode="numeric" data-lv="'+k+'" value="'+(c?c.v:'')+'"></div><div class="tmv" id="tl_'+k+'">'+fmtT2(c&&c.t)+'</div><div class="lim"><span>Capac. '+nf(L[0])+'</span><span>Liga '+nf(L[1])+'</span><span>Desl. '+nf(L[2])+'</span></div></div>'}).join('')}
@@ -166,11 +167,11 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{},tm=new D
  if(d.turb){S.turb=t.value==='a';save();after();renderEq();return}
  if(d.cp){const k=d.cp,o=k==='b1'?'b2':'b1';S.cp[k]=t.value;if(t.value==='on'&&S.cp[o]==='on')S.cp[o]='off';const c=capNow();S.cp.q=c==='B1'?cfg.b1:c==='B2'?cfg.b2:0;S.eqt.cap=iso;pushEv(tm);save();after();return}
  if(d.capq){S.cp.q=t.value===''?null:parseFloat(t.value);S.eqt.cap=iso;pushEv(tm);save();after();return}
- if(d.eq){const k=d.eq,v=t.value;S.eq[k].st=v;S.eqt[k]=iso;if(v==='off')setQ(k,0);else if(!qv(k))setQ(k,NOM[k]??null);if(d.eq==='ivai'||d.eq==='major')pushEv(tm);save();after();return}
- if(d.q){const v=t.value===''?null:parseFloat(t.value);setQ(d.q,v);S.eqt[d.q]=iso;if(d.q==='ivai'||d.q==='major')pushEv(tm);save();after();return}
- if(d.cm){S.comm[d.cm]=t.value==='t';S.eqt['c_'+d.cm]=iso;save();after();return}
- if(t.id==='resok'){S.res.ok=t.value==='t';save();renderEq();return}
- if(['pend','restxt','wfrom','wto'].includes(t.id)){S.pend=$('pend').value;S.res.txt=$('restxt').value;S.who={from:$('wfrom').value,to:$('wto').value};save()}});
+ if(d.eq){const k=d.eq,v=t.value;S.eq[k].st=v;S.eqt[k]=iso;logE('equipamento',(EQALL.find(z=>z[0]===k)||[0,k])[1],(ST4.find(z=>z[0]===v)||[0,v])[1],iso);if(v==='off')setQ(k,0);else if(!qv(k))setQ(k,NOM[k]??null);if(d.eq==='ivai'||d.eq==='major')pushEv(tm);save();after();return}
+ if(d.q){const v=t.value===''?null:parseFloat(t.value);setQ(d.q,v);S.eqt[d.q]=iso;logE('vazao',(EQALL.find(z=>z[0]===d.q)||[0,d.q])[1],v==null?'':v,iso);if(d.q==='ivai'||d.q==='major')pushEv(tm);save();after();return}
+ if(d.cm){S.comm[d.cm]=t.value==='t';S.eqt['c_'+d.cm]=iso;logE('comunicacao',(CM.find(z=>z[0]===d.cm)||[0,d.cm])[1],t.value==='t'?'Comunicando':'Sem comunicação',iso);save();after();return}
+ if(t.id==='resok'){S.res.ok=t.value==='t';logE('reservatorios','Reservatórios',S.res.ok?'Todos abertos':'Algum fechado: '+(S.res.txt||''));save();renderEq();return}
+ if(['pend','restxt','wfrom','wto'].includes(t.id)){S.pend=$('pend').value;S.res.txt=$('restxt').value;S.who={from:$('wfrom').value,to:$('wto').value};if(t.id==='pend')logE('pendencias','Pendências',S.pend.replace(/\n/g,' | '));if(t.id==='wto')logE('turno','ETA entregue para',S.who.to);save()}});
 function after(){renderEq();renderTop();replan();renderHist()}
 // ---------- calibração a partir do log
 function inflow(t1,t2){let s=0,x=new Date(t1);while(x<t2){const nx=new Date(Math.min(t2,x.getTime()+300e3));const e=stateAt(new Date((x.getTime()+nx.getTime())/2));
@@ -250,14 +251,15 @@ function stamp(file,n){return new Promise(res=>{const im=new Image(),u=URL.creat
  const d=new Date(),t=pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+fmtH(d),fs=Math.max(18,Math.round(w/32));x.font='bold '+fs+'px sans-serif';const tw=x.measureText(t).width;x.fillStyle='rgba(0,0,0,.7)';x.fillRect(0,0,tw+24,fs+18);x.fillStyle='#fff';x.textBaseline='top';x.fillText(t,12,8);
  URL.revokeObjectURL(u);c.toBlob(b=>res(new File([b],'Nivel_ETA_'+(n===1?'niveis':'vazoes')+'_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+'.jpg',{type:'image/jpeg'})),'image/jpeg',.82)};im.onerror=()=>res(null);im.src=u})}
 [1,2].forEach(n=>{$('ph'+n).onclick=()=>$('pf'+n).click();$('pf'+n).onchange=async e=>{const f=e.target.files[0];if(!f)return;const r=await stamp(f,n);PH[n]=r;$('pv'+n).textContent=r?'✔ foto com data e hora':'';$('ph'+n).classList.toggle('g',!!r);e.target.value=''}});
-$('send').onclick=async()=>{const txt=passagem(),files=[PH[1],PH[2]].filter(Boolean);
+$('send').onclick=async()=>{const txt=passagem(),files=[PH[1],PH[2]].filter(Boolean);files.push(new File([csv(24)],'Nivel_ETA_24h_'+new Date().toISOString().slice(0,10)+'.csv',{type:'text/csv'}));
  try{if(files.length&&navigator.canShare&&navigator.canShare({files})){await navigator.share({files,text:txt});[1,2].forEach(n=>{PH[n]=null;$('pv'+n).textContent='';$('ph'+n).classList.remove('g')});return}
   if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')};
-function csv(hours){const since=hours?Date.now()-hours*3600e3:0,rows=[['tipo','data','hora',...LV.map(x=>x[0]),'captacao','ivai','major','q_captacao','q_ivai','q_major','soma']];
- const items=[...S.rd.map(r=>({t:r.t,k:'nivel',r})),...S.ev.map(e=>({t:e.t,k:'status',e}))].filter(x=>new Date(x.t)>=since).sort((a,b)=>new Date(a.t)-new Date(b.t));
+function csv(hours){const since=hours?Date.now()-hours*3600e3:0,rows=[['tipo','data','hora',...LV.map(x=>x[0]),'captacao','ivai','major','q_captacao','q_ivai','q_major','soma','item','valor']];
+ const items=[...S.rd.map(r=>({t:r.t,k:'nivel',r})),...S.ev.map(e=>({t:e.t,k:'status',e})),...(S.log||[]).map(l=>({t:l.t,k:l.k,l}))].filter(x=>new Date(x.t)>=since).sort((a,b)=>new Date(a.t)-new Date(b.t));
  items.forEach(x=>{const d=new Date(x.t),b=[x.k,d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),fmtH(d)];
-  if(x.r){LV.forEach(([k])=>b.push(x.r.lv[k]??''));b.push('','','','','','');const v=LV.map(([k])=>x.r.lv[k]);b.push(v.every(z=>z!=null)?v.reduce((a,c)=>a+c,0):'')}
-  else{LV.forEach(()=>b.push(''));b.push(x.e.cap,x.e.iv?1:0,x.e.mj?1:0,x.e.qc??'',x.e.qi??'',x.e.qm??'','')}rows.push(b)});
+  if(x.l){LV.forEach(()=>b.push(''));b.push('','','','','','','',x.l.n,String(x.l.v).replace(/;/g,','))}
+  else if(x.r){LV.forEach(([k])=>b.push(x.r.lv[k]??''));b.push('','','','','','');const v=LV.map(([k])=>x.r.lv[k]);b.push(v.every(z=>z!=null)?v.reduce((a,c)=>a+c,0):'');b.push('','')}
+  else{LV.forEach(()=>b.push(''));b.push(x.e.cap,x.e.iv?1:0,x.e.mj?1:0,x.e.qc??'',x.e.qi??'',x.e.qm??'','','','')}rows.push(b)});
  return '﻿'+rows.map(r=>r.join(';')).join('\n')}
 document.querySelectorAll('[data-exp]').forEach(b=>b.onclick=async()=>{const h=+b.dataset.exp,name='Nivel_ETA_'+(h===24?'24h':h===168?'semana':'tudo')+'_'+new Date().toISOString().slice(0,10)+'.csv',f=new File([csv(h)],name,{type:'text/csv'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
