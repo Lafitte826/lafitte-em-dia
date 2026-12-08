@@ -53,11 +53,14 @@ select.st{-webkit-appearance:none;appearance:none;text-align:center;text-align-l
 select.st{width:100%;padding:8px 2px;border-radius:8px;border:0;font-size:12px;font-weight:700;color:#fff;background:var(--gray)}
 select.st.auto,select.st.man,select.st.on{background:var(--green)}select.st.off{background:var(--red)}select.st.dis{background:var(--gray)}
 .cap3{display:grid;grid-template-columns:1fr 1fr 84px;gap:8px}.pb .sm{margin-bottom:3px}.pb input{width:100%}
+.trg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.trg.c3{grid-template-columns:1fr 1fr 1fr}.trg label{margin:0 0 2px;font-size:11px;text-align:center}.trg input{padding:9px;font-size:17px;text-align:center}.trh{font-size:12px;font-weight:700;color:var(--navy);margin:12px 0 4px}
+.trt{overflow-x:auto}.trt table{font-size:11px;min-width:560px}.trt td,.trt th{padding:4px 3px;white-space:nowrap}.trt tr.sel td{background:#e3f0fb;font-weight:700}
 </style></head><body>
 <header><b>Nível ETA</b><small id="clock"></small></header>
 <nav>
 <button data-t="0" class="on"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Início</button>
 <button data-t="1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Histórico</button>
+<button data-t="2"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Tratamento</button>
 </nav>
 <main>
 <div class="tab on" id="t0">
@@ -86,9 +89,21 @@ select.st.auto,select.st.man,select.st.on{background:var(--green)}select.st.off{
   <div class="sm" style="margin-top:6px">Gera um arquivo CSV pequeno (abre no Excel). Escolha o contato na lista do celular.</div></div>
  <div class="card"><h2>Registros</h2><div id="hist" class="sm">—</div></div>
 </div>
+<div class="tab" id="t2">
+ <div class="card"><h2>Tratamento de água <small>ficha a cada 2 h</small></h2>
+  <div class="trg"><div><label>Data</label><input type="date" id="trd"></div><div><label>Hora</label><select id="trh" class="st" style="background:var(--navy);font-size:16px;padding:11px"></select></div></div>
+  <div class="trh">Temperatura (°C)</div><div class="trg" id="g_t"></div>
+  <div class="trh">In natura</div><div class="trg c3" id="g_n"></div>
+  <div class="trh">Coagulação / Decantador / Filtro</div><div class="trg c3" id="g_c"></div>
+  <div class="trh">Água tratada</div><div class="trg c3" id="g_a"></div>
+  <div class="sm" style="margin-top:8px">Todos os campos são opcionais. Salva sozinho ao digitar. Pode usar vírgula ou ponto.</div></div>
+ <div class="card"><h2>Dia <small id="trdl"></small></h2>
+  <div class="trg" id="g_d"></div><label>Observações</label><textarea id="trobs" style="min-height:70px"></textarea></div>
+ <div class="card"><h2>Leituras do dia</h2><div class="trt" id="trtab"></div><div class="sm">Toque numa linha para editar aquela hora.</div></div>
+</div>
 </main>
 <script>
-const $=id=>document.getElementById(id);const VER='2026-12-08a';
+const $=id=>document.getElementById(id);const VER='2026-12-08b';
 async function chkVer(){try{const r=await fetch('index.html?'+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)$('upd').style.display='block'}catch(e){}}
 setInterval(chkVer,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});const pad=n=>String(n).padStart(2,'0');
 const ST={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -273,4 +288,40 @@ function renderHist(){const items=[...S.rd.map(r=>({t:r.t,k:'nivel',r})),...S.ev
 // ---------- início
 $('pend').value=S.pend;$('restxt').value=S.res.txt||'';$('wfrom').value=S.who.from||'';$('wto').value=S.who.to||'';
 renderLv();renderEq();refit();renderTop();replan();renderHist();
+
+// ---------- tratamento
+(()=>{
+const F=[['ta','Ar','g_t'],['th','Água','g_t'],['nt','Turb.','g_n'],['nc','Cor','g_n'],['np','pH','g_n'],['cp','pH coag.','g_c'],['dt','Turb. dec.','g_c'],['ft','Turb. filtro','g_c'],['tt','Turb.','g_a'],['tc','Cor','g_a'],['tp','pH','g_a'],['tf','Flúor','g_a'],['tl','Cloro','g_a']];
+const DY=[['tmax','Temp. máx. do dia (°C)'],['tmin','Temp. mín. do dia (°C)'],['chuva','Chuva nas últimas 24 h'],['pluv','Pluviometria do dia']];
+const NM={ta:'Temp ar',th:'Temp água',nt:'In natura turb',nc:'In natura cor',np:'In natura pH',cp:'Coag pH',dt:'Decantador turb',ft:'Filtro turb',tt:'Tratada turb',tc:'Tratada cor',tp:'Tratada pH',tf:'Tratada flúor',tl:'Tratada cloro',tmax:'Temp máx dia',tmin:'Temp mín dia',chuva:'Chuva 24h',pluv:'Pluviometria',obs:'Observações'};
+S.tr=S.tr||{};
+const ld=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const hh=[];for(let i=0;i<24;i+=2)hh.push(pad(i));
+$('trh').innerHTML=hh.map(h=>'<option value="'+h+'">'+h+':00</option>').join('');
+$('trd').value=ld();$('trh').value=pad(Math.floor(new Date().getHours()/2)*2);
+['g_t','g_n','g_c','g_a'].forEach(g=>$(g).innerHTML=F.filter(f=>f[2]===g).map(f=>'<div><label>'+f[1]+'</label><input type="text" inputmode="decimal" data-trf="'+f[0]+'"></div>').join(''));
+$('g_d').innerHTML=DY.map(f=>'<div><label>'+f[1]+'</label><input type="text" inputmode="decimal" data-trd="'+f[0]+'"></div>').join('');
+const day=()=>(S.tr[$('trd').value]=S.tr[$('trd').value]||{h:{},d:{}});
+const row=()=>(day().h[$('trh').value]=day().h[$('trh').value]||{});
+const dl=()=>{const [y,m,d]=$('trd').value.split('-');return d+'/'+m};
+function fill(){const r=(day().h[$('trh').value])||{},dd=day().d;
+ document.querySelectorAll('[data-trf]').forEach(i=>i.value=r[i.dataset.trf]??'');
+ document.querySelectorAll('[data-trd]').forEach(i=>i.value=dd[i.dataset.trd]??'');
+ $('trobs').value=dd.obs||'';$('trdl').textContent=dl();tab()}
+function tab(){const D=S.tr[$('trd').value],ks=F.map(f=>f[0]);
+ $('trtab').innerHTML='<table><tr><th>Hora</th>'+F.map(f=>'<th>'+({ta:'Ar',th:'H₂O',nt:'N.Turb',nc:'N.Cor',np:'N.pH',cp:'Coag',dt:'Dec',ft:'Filt',tt:'T.Turb',tc:'T.Cor',tp:'T.pH',tf:'Flú',tl:'Clo'})[f[0]]+'</th>').join('')+'</tr>'+
+ hh.map(h=>{const r=(D&&D.h[h])||{};return '<tr data-h="'+h+'" class="'+(h===$('trh').value?'sel':'')+'"><td>'+h+':00</td>'+ks.map(k=>'<td>'+(r[k]??'')+'</td>').join('')+'</tr>'}).join('')+'</table>'}
+$('trd').onchange=fill;$('trh').onchange=fill;
+$('trtab').onclick=e=>{const t=e.target.closest('tr[data-h]');if(t){$('trh').value=t.dataset.h;fill();$('trd').scrollIntoView({behavior:'smooth'})}};
+document.getElementById('t2').addEventListener('input',e=>{const t=e.target,v=t.value.trim();
+ if(t.dataset.trf){row()[t.dataset.trf]=v;if(!v)delete row()[t.dataset.trf];save();tab()}
+ else if(t.dataset.trd){day().d[t.dataset.trd]=v;save()}
+ else if(t.id==='trobs'){day().d.obs=t.value;save()}});
+document.getElementById('t2').addEventListener('change',e=>{const t=e.target,v=t.value.trim();
+ if(t.dataset.trf)logE('tratamento',dl()+' '+$('trh').value+':00 · '+NM[t.dataset.trf],v);
+ else if(t.dataset.trd)logE('tratamento',dl()+' · '+NM[t.dataset.trd],v);
+ else if(t.id==='trobs')logE('tratamento',dl()+' · Observações',t.value.replace(/\n/g,' | '));
+ save()});
+fill();
+})();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script></body></html>
