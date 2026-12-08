@@ -77,10 +77,10 @@ select.st.auto,select.st.man,select.st.on{background:var(--green)}select.st.off{
   <input type="text" id="restxt" placeholder="Qual está fechado?" style="margin-top:6px;display:none">
   <div class="grid"><div><label>Final de turno</label><input type="text" id="wfrom"></div><div><label>ETA entregue para</label><input type="text" id="wto"></div></div></div>
  <div class="card"><h2>Enviar</h2>
-  <div class="grid"><div><button class="btn l" id="ph1" style="margin-top:0">Foto: tela de níveis</button><div id="pv1" class="sm" style="text-align:center;margin-top:4px"></div></div><div><button class="btn l" id="ph2" style="margin-top:0">Foto: tela de vazões</button><div id="pv2" class="sm" style="text-align:center;margin-top:4px"></div></div></div>
-  <input type="file" accept="image/*" id="pf1" style="display:none"><input type="file" accept="image/*" id="pf2" style="display:none">
+  <div class="grid"><div><button class="btn l" id="ph1" style="margin-top:0">Anexar da galeria: tela de níveis</button><div id="pv1" class="sm" style="text-align:center;margin-top:4px"></div></div><div><button class="btn l" id="ph2" style="margin-top:0">Anexar da galeria: tela de vazões</button><div id="pv2" class="sm" style="text-align:center;margin-top:4px"></div></div></div>
+  <input type="file" accept="image/jpeg,image/png" id="pf1" style="display:none"><input type="file" accept="image/jpeg,image/png" id="pf2" style="display:none">
   <button class="btn g" id="send">Enviar passagem de turno (WhatsApp)</button><div id="sendmsg" class="sm" style="margin-top:6px;color:#d64541;font-weight:700"></div>
-  <div class="sm" style="margin-top:6px">Tire as fotos das duas telas (data e hora entram na imagem), depois toque para enviar. O histórico das últimas 24 h vai junto, em planilha. Abre a lista do celular para escolher contato ou grupo.</div></div>
+  <div class="sm" style="margin-top:6px">Primeiro tire as fotos das duas telas com a câmera do celular (elas ficam na galeria). Aqui, anexe da galeria; a data e a hora entram na imagem. Depois toque para enviar. O histórico das últimas 24 h vai junto, em planilha. Abre a lista do celular para escolher contato ou grupo.</div></div>
  <details class="card" id="plancard"><summary>Próximas 24 horas</summary><div id="plantbl" class="sm">—</div><canvas id="cv" width="640" height="380"></canvas></details>
 </div>
 <div class="tab" id="t1">
@@ -102,11 +102,12 @@ select.st.auto,select.st.man,select.st.on{background:var(--green)}select.st.off{
  <div class="card"><h2>Evolução <small id="chn"></small></h2>
   <div class="grid"><select id="chp" class="st" style="background:var(--navy);padding:11px;font-size:14px"></select><select id="chr" class="st" style="background:#5b7794;padding:11px;font-size:14px"><option value="3">Últimos 3 dias</option><option value="7">Última semana</option><option value="0" selected>Tudo</option></select></div>
   <canvas id="chc" width="640" height="340" style="margin-top:8px"></canvas><div id="chl" class="sm"></div></div>
+ <div class="card"><h2>Tabela das últimas 24 h</h2><button class="btn l" id="trimg" style="margin-top:0">Ver tabela</button><div id="trprev" style="margin-top:8px"></div><div class="sm">Esta tabela vai como imagem na passagem de turno, junto com as fotos.</div></div>
  <div class="card"><h2>Leituras do dia</h2><div class="trt" id="trtab"></div><div class="sm">Toque numa linha para editar aquela hora.</div></div>
 </div>
 </main>
 <script>
-const $=id=>document.getElementById(id);const VER='2026-12-08e';
+const $=id=>document.getElementById(id);const VER='2026-12-08g';
 async function chkVer(){try{const r=await fetch('index.html?'+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)$('upd').style.display='block'}catch(e){}}
 setInterval(chkVer,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});const pad=n=>String(n).padStart(2,'0');
 const ST={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -272,7 +273,7 @@ function stamp(file,n){return new Promise(res=>{const im=new Image(),u=URL.creat
  const d=new Date(),t=pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+fmtH(d),fs=Math.max(18,Math.round(w/32));x.font='bold '+fs+'px sans-serif';const tw=x.measureText(t).width;x.fillStyle='rgba(0,0,0,.7)';x.fillRect(0,0,tw+24,fs+18);x.fillStyle='#fff';x.textBaseline='top';x.fillText(t,12,8);
  URL.revokeObjectURL(u);c.toBlob(b=>res(new File([b],'Nivel_ETA_'+(n===1?'niveis':'vazoes')+'_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+'.jpg',{type:'image/jpeg'})),'image/jpeg',.82)};im.onerror=()=>res(null);im.src=u})}
 [1,2].forEach(n=>{$('ph'+n).onclick=()=>$('pf'+n).click();$('pf'+n).onchange=async e=>{const f=e.target.files[0];if(!f)return;const r=await stamp(f,n);PH[n]=r;$('pv'+n).textContent=r?'✔ foto com data e hora':'';$('ph'+n).classList.toggle('g',!!r);e.target.value=''}});
-$('send').onclick=async()=>{const txt=passagem(),ph=[PH[1],PH[2]].filter(Boolean),csvf=new File([csv(24)],'Nivel_ETA_24h_'+new Date().toISOString().slice(0,10)+'.csv',{type:'text/csv'}),msg=$('sendmsg');msg.textContent='';
+$('send').onclick=async()=>{const txt=passagem(),ph=[PH[1],PH[2]].filter(Boolean);try{const tf=await window.trImgFile();if(tf)ph.push(tf)}catch(e){}const csvf=new File([csv(24)],'Nivel_ETA_24h_'+new Date().toISOString().slice(0,10)+'.csv',{type:'text/csv'}),msg=$('sendmsg');msg.textContent='';
  const clear=()=>{[1,2].forEach(n=>{PH[n]=null;$('pv'+n).textContent='';$('ph'+n).classList.remove('g')})};
  const can=f=>{try{return navigator.canShare&&navigator.canShare({files:f})}catch(e){return false}};
  try{
@@ -359,6 +360,31 @@ function chart(){const cv=$('chc'),g=cv.getContext('2d'),W=cv.width,H=cv.height,
  vis.forEach((a,i)=>{g.strokeStyle=CL[i];g.fillStyle=CL[i];g.lineWidth=2.5;let prev=null,pv=null;a.forEach(p=>{const x=X(p[0]),y=Y(p[1]);if(prev!=null&&p[0]-prev<=2.5*3600e3){g.beginPath();g.moveTo(X(prev),Y(pv));g.lineTo(x,y);g.stroke()}g.beginPath();g.arc(x,y,3,0,7);g.fill();prev=p[0];pv=p[1]})});
  $('chl').innerHTML=ks.map((k,i)=>'<span style="color:'+CL[i]+';font-weight:700">● '+LB[k]+'</span>').join(' &nbsp; ')+' &nbsp; (linha só entre leituras seguidas)'}
 $('chp').onchange=chart;$('chr').onchange=chart;
+
+// tabela 24 h (imagem)
+function trCanvas(){const now=Date.now(),cols=[['Ar','ta'],['H₂O','th'],['Turb.','nt'],['Cor','nc'],['pH','np'],['pH','cp'],['Turb.','dt'],['Turb.','ft'],['Turb.','tt'],['Cor','tc'],['pH','tp'],['Flúor','tf'],['Cloro','tl']];
+ const slots=[];const d0=new Date(now);d0.setMinutes(0,0,0);d0.setHours(Math.floor(d0.getHours()/2)*2);let t=d0.getTime();for(let i=0;i<12;i++){slots.push(t);t-=7200e3}slots.reverse();
+ const rows=slots.map(ms=>{const d=new Date(ms),ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),h=pad(d.getHours());return{ms,d,r:(S.tr[ds]&&S.tr[ds].h[h])||{}}});
+ if(!rows.some(x=>Object.keys(x.r).length))return null;
+ const W=1200,rh=44,hh=96,top=58,H=top+hh+rows.length*rh+34,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#0b3b66';g.fillRect(0,0,W,top);g.fillStyle='#fff';g.font='bold 26px sans-serif';g.textBaseline='middle';
+ const e=new Date();g.fillText('Tratamento de água – últimas 24 h  (gerado '+pad(e.getDate())+'/'+pad(e.getMonth()+1)+' '+fmtH(e)+')',16,top/2);
+ const x0=170,cw=(W-x0-8)/cols.length;g.textAlign='center';
+ g.fillStyle='#dfe8f1';g.fillRect(0,top,W,hh);g.fillStyle='#0b3b66';g.font='bold 18px sans-serif';
+ g.fillText('Data / hora',x0/2,top+hh/2+16);
+ const grp=[['Temp. °C',0,2],['In natura',2,5],['Coag.',5,6],['Dec.',6,7],['Filt.',7,8],['Tratada',8,13]];
+ grp.forEach(([n,a,b])=>{g.fillText(n,x0+(a+b)/2*cw,top+22);});
+ cols.forEach((cc,i)=>{g.fillText(cc[0],x0+(i+.5)*cw,top+hh-20)});
+ rows.forEach((x,i)=>{const y=top+hh+i*rh;g.fillStyle=i%2?'#f4f8fb':'#fff';g.fillRect(0,y,W,rh);
+  g.strokeStyle='#d5dee8';g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();
+  g.fillStyle='#17283a';g.font='bold 20px sans-serif';g.fillText(pad(x.d.getDate())+'/'+pad(x.d.getMonth()+1)+'  '+pad(x.d.getHours())+':00',x0/2,y+rh/2);
+  cols.forEach((cc,j)=>{const v=x.r[cc[1]];const cx=x0+j*cw;
+   if(v!=null&&v!==''){const n=parseFloat(String(v).replace(',','.'));if(cc[1]==='nt'&&!isNaN(n)&&n>500){g.fillStyle=n>1000?'#f6a04d':'#ffe066';g.fillRect(cx+1,y+1,cw-2,rh-1)}g.fillStyle='#17283a';g.font=(cc[1]==='nt'&&parseFloat(String(v).replace(',','.'))>500?'bold ':'')+'20px sans-serif';g.fillText(String(v),cx+cw/2,y+rh/2)}});});
+ g.strokeStyle='#8a97a5';[0,2,5,6,7,8,13].forEach(k=>{const x=x0+k*cw;g.beginPath();g.moveTo(x,top);g.lineTo(x,H-34);g.stroke()});
+ g.textAlign='left';g.fillStyle='#678';g.font='16px sans-serif';g.fillText('Turbidez in natura: amarelo acima de 500, laranja acima de 1000. Células vazias = não medido.',12,H-12);
+ return c}
+window.trImgFile=()=>new Promise(res=>{const c=trCanvas();if(!c)return res(null);const d=new Date();c.toBlob(b=>res(new File([b],'Nivel_ETA_tratamento_24h_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+'.png',{type:'image/png'})),'image/png')});
+$('trimg').onclick=()=>{const c=trCanvas();const box=$('trprev');if(!c){box.textContent='Sem leituras nas últimas 24 h.';return}box.innerHTML='';c.style.width='100%';c.style.border='1px solid #d5dee8';box.appendChild(c)};
 fill();chart();
 })();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script></body></html>
