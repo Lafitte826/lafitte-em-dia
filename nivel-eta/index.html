@@ -115,7 +115,7 @@ select.st.auto,select.st.man,select.st.on{background:var(--green)}select.st.off{
 </div>
 </main>
 <script>
-const $=id=>document.getElementById(id);const VER='2026-12-09c';
+const $=id=>document.getElementById(id);const VER='2026-12-09d';
 async function chkVer(){try{const r=await fetch('index.html?'+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)$('upd').style.display='block'}catch(e){}}
 setInterval(chkVer,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});const pad=n=>String(n).padStart(2,'0');
 const ST={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -322,7 +322,8 @@ function alPlan(a,cls){const cur=new Set();a.forEach(x=>cur.add('act:'+x));if(cl
  Object.keys(S.alact).forEach(k=>{if(!cur.has(k))delete S.alact[k]});
  cur.forEach(k=>{if(S.alact[k]===undefined){S.alact[k]='p';raiseAl(k,k==='lvl:bad'?'ALERTA: ETA enterrado abaixo do nível de alerta. Ligar todas as bombas e avisar a gestão.':k.slice(4),k==='lvl:bad'?'r':'i')}})}
 function alTimb(){const n=new Date(),wd=n.getDay(),m=n.getHours()*60+n.getMinutes();if(wd>=1&&wd<=5&&m>=17*60+45&&m<18*60){raiseAl('timb:'+n.getFullYear()+pad(n.getMonth()+1)+pad(n.getDate()),'Timburi: ligar o poço em manual até o limite, antes do horário de ponta (18h).','i',true)}}
-setInterval(()=>{try{alTimb()}catch(e){}},30000);try{alTimb()}catch(e){}
+function alOld(){const ts=Object.values(S.cur).map(x=>+new Date(x.t));if(!ts.length)return;const last=Math.max(...ts),h=(Date.now()-last)/3600e3;if(h>=2)raiseAl('old:'+last+':'+Math.floor(h),'Última leitura dos níveis tem '+Math.floor(h)+' h ('+fmtH(new Date(last))+'). Digite os níveis atuais.','o',true)}
+setInterval(()=>{try{alTimb();alOld()}catch(e){}},30000);try{alTimb();alOld()}catch(e){}
 // ---------- início
 $('pend').value=S.pend;$('restxt').value=S.res.txt||'';$('wfrom').value=S.who.from||'';$('wto').value=S.who.to||'';
 renderLv();renderEq();refit();renderTop();replan();renderHist();renderAl(false);
