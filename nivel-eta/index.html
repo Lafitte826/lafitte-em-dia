@@ -115,7 +115,7 @@ select.st.auto,select.st.man,select.st.on{background:var(--green)}select.st.off{
 </div>
 </main>
 <script>
-const $=id=>document.getElementById(id);const VER='2026-12-09f';
+const $=id=>document.getElementById(id);const VER='2026-12-09g';
 async function chkVer(){try{const r=await fetch('index.html?'+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)$('upd').style.display='block'}catch(e){}}
 setInterval(chkVer,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});const pad=n=>String(n).padStart(2,'0');
 const ST={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -295,7 +295,7 @@ async function doSend(){const txt=passagem(),ph=[PH[1],PH[2]].filter(Boolean);tr
    await navigator.share({text:txtN});msg.textContent=ph.length?'O celular não aceitou enviar as imagens por este botão. Mande as fotos pela galeria do WhatsApp.':'Enviado sem imagens (nenhuma foto anexada).';return}
  }catch(e){if(e&&e.name==='AbortError')return;msg.textContent='Falhou o envio das imagens: '+(e&&e.name||'erro')+'. Texto enviado sem imagens.'}
  window.open('https://wa.me/?text='+encodeURIComponent(txtN),'_blank')}
-function missTr(){const F=[['ta','Ar','g_t'],['th','Água','g_t'],['nt','Turb.','g_n'],['nc','Cor','g_n'],['np','pH','g_n'],['cp','pH coag.','g_c'],['dt','Turb. dec.','g_c'],['ft','Turb. filtro','g_c'],['tt','Turb.','g_a'],['tc','Cor','g_a'],['tp','pH','g_a'],['tf','Flúor','g_a'],['tl','Cloro','g_a'],['pr','PAC real (L/h)','g_p']],out=[],n=new Date(),slot=new Date(n);slot.setHours(Math.floor(n.getHours()/2)*2,0,0,0);
+function missTr(){const F=[['nt','Turb.','g_n'],['nc','Cor','g_n'],['np','pH','g_n'],['cp','pH coag.','g_c'],['dt','Turb. dec.','g_c'],['ft','Turb. filtro','g_c'],['tt','Turb.','g_a'],['tc','Cor','g_a'],['tp','pH','g_a'],['tf','Flúor','g_a'],['tl','Cloro','g_a'],['pr','PAC real (L/h)','g_p']],out=[],n=new Date(),slot=new Date(n);slot.setHours(Math.floor(n.getHours()/2)*2,0,0,0);
  for(let i=0;i<6;i++){const d=new Date(slot.getTime()-i*2*3600e3),k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),hh=pad(d.getHours()),r=(S.tr[k]&&S.tr[k].h[hh])||{},m=F.filter(f=>r[f[0]]==null||r[f[0]]==='').map(f=>(f[2]==='g_t'?'Temp. ':'')+f[1]+(f[2]==='g_n'?' in natura':f[2]==='g_a'&&f[0]!=='tf'&&f[0]!=='tl'?' tratada':''));
   if(m.length)out.push({k,hh,d,m:m.length===F.length?['nenhum dado']:m})}
  return out.reverse()}
