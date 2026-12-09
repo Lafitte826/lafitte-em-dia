@@ -55,7 +55,14 @@ select.st.auto,select.st.man,select.st.on{background:var(--green)}select.st.off{
 .cap3{display:grid;grid-template-columns:1fr 1fr 84px;gap:8px}.pb .sm{margin-bottom:3px}.pb input{width:100%}
 .trg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.trg.c3{grid-template-columns:1fr 1fr 1fr}.trg label{margin:0 0 2px;font-size:11px;text-align:center}.trg input{padding:9px;font-size:17px;text-align:center}.trh{font-size:12px;font-weight:700;color:var(--navy);margin:12px 0 4px}
 .trg input.sug{color:#8a97a5;font-style:italic}.trt{overflow-x:auto}.trt table{font-size:11px;min-width:560px}.trt td,.trt th{padding:4px 3px;white-space:nowrap}.trt tr.sel td{background:#e3f0fb;font-weight:700}
+.almodal{position:fixed;inset:0;background:rgba(10,25,40,.55);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+.alb{background:#fff;border-radius:16px;max-width:420px;width:100%;max-height:85vh;overflow:auto;padding:14px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.alb h3{margin:0 0 10px;font-size:16px;color:var(--navy)}
+.ali{border-left:6px solid var(--blue);background:#eef4fa;border-radius:8px;padding:10px;margin-bottom:10px;font-size:15px;font-weight:600}
+.ali.r{border-color:var(--red);background:#fbe6e4}.ali.o{border-color:#e08e0b;background:#fdf0d5}
+.ali small{display:block;color:#678;font-weight:400;margin-top:2px}.ali button{width:100%;margin-top:8px;padding:11px;border:0;border-radius:10px;background:var(--navy);color:#fff;font-size:15px;font-weight:700}
 </style></head><body>
+<div class="almodal" id="almodal"><div class="alb"></div></div>
 <header><b>Nível ETA</b><small id="clock"></small></header>
 <nav>
 <button data-t="0" class="on"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Início</button>
@@ -108,7 +115,7 @@ select.st.auto,select.st.man,select.st.on{background:var(--green)}select.st.off{
 </div>
 </main>
 <script>
-const $=id=>document.getElementById(id);const VER='2026-12-08k';
+const $=id=>document.getElementById(id);const VER='2026-12-09c';
 async function chkVer(){try{const r=await fetch('index.html?'+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)$('upd').style.display='block'}catch(e){}}
 setInterval(chkVer,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});const pad=n=>String(n).padStart(2,'0');
 const ST={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -245,7 +252,7 @@ function replan(){derive();const r=rdEE().slice(-1)[0],t0=new Date(r.t),now=new 
  let html=a.length?a.map(x=>'<div class="act">'+x+'</div>').join(''):'<div class="act s">Agora: manter como está.</div>';
  let p={cap:first.cap},cnt=0;for(const x of rows.slice(1)){if(x.cap!==p.cap&&cnt<3){html+='<div class="act">Às '+pad(x.h)+':00 · captação → '+capTxt[x.cap]+'</div>';cnt++}p={cap:x.cap}}
  const wd=now.getDay();if(wd>=1&&wd<=5&&(now.getHours()<17||(now.getHours()===17&&now.getMinutes()<45)))html+='<div class="act">Às 17:45 · Timburi em manual (ligado) até o limite, antes da ponta</div>';
- $('acts').innerHTML=html;
+ $('acts').innerHTML=html;try{alPlan(a,cls)}catch(e){}
  let Tb='<table><tr><th>Hora</th><th>Captação</th><th>Ivaí</th><th>Major</th><th>Nível</th></tr>',q={cap:curCap,mj:en('major')};
  const ivon=cfg.lib.iv;
  rows.forEach(x=>{const c=(x.cap!==q.cap||x.mj!==q.mj),cl=x.L2<cfg.min?(x.L2<cfg.al?'l1':'l2'):'';
@@ -297,9 +304,28 @@ document.querySelectorAll('[data-exp]').forEach(b=>b.onclick=async()=>{const h=+
 function renderHist(){const items=[...S.rd.map(r=>({t:r.t,k:'nivel',r})),...S.ev.map(e=>({t:e.t,k:'status',e}))].sort((a,b)=>new Date(b.t)-new Date(a.t)).slice(0,60);
  $('hist').innerHTML=items.map(x=>{const d=new Date(x.t),h='<b>'+fmtD(d)+' '+fmtH(d)+'</b> · ';return '<div class="hrow">'+h+(x.r?(x.r.only?'nível '+LV.find(z=>z[0]===x.r.only)[1]+': <b>'+x.r.lv[x.r.only]+'</b>':'níveis: enterrado <b>'+x.r.lv.EE+'</b>, elevado '+x.r.lv.EL+', Chorinho '+x.r.lv.CH):'bombas: captação '+(x.e.cap==='0'?'desligada':x.e.cap)+(x.e.qc?' ('+x.e.qc+')':'')+' · Ivaí '+(x.e.iv?'on':'off')+' · Major '+(x.e.mj?'on':'off'))+'</div>'}).join('')||'Sem registros.'}
 // ---------- ajustes
+
+// ---------- alertas (popup + som discreto, com reconhecimento)
+S.al=S.al||[];S.alact=S.alact||{};let AC=null,ALT=null;
+function actx(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+document.addEventListener('pointerdown',actx);
+function tone(f,d,at){try{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.value=.07;o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+at);o.stop(AC.currentTime+at+d)}catch(e){}}
+function beep(){actx();tone(660,.16,0);tone(880,.16,.22);try{if(navigator.vibrate)navigator.vibrate([120,80,120])}catch(e){}}
+function raiseAl(key,txt,kind,once){if(S.al.some(a=>a.key===key&&(once||!a.ack)))return;S.al.push({id:String(Date.now())+Math.floor(Math.random()*1e4),key,txt,kind:kind||'i',t:new Date().toISOString(),ack:null});if(S.al.length>80)S.al=S.al.filter(a=>!a.ack).concat(S.al.filter(a=>a.ack).slice(-40));logE('alerta',txt,'emitido');save();renderAl(true)}
+function ackAl(id){const a=S.al.find(x=>x.id===id);if(!a)return;a.ack=new Date().toISOString();if(S.alact[a.key]!==undefined)S.alact[a.key]='ack';logE('alerta',a.txt,'reconhecido');save();renderAl(false)}
+function renderAl(sound){const p=S.al.filter(a=>!a.ack),m=$('almodal');
+ if(!p.length){m.style.display='none';m.querySelector('.alb').innerHTML='';if(ALT){clearInterval(ALT);ALT=null}return}
+ m.style.display='flex';m.querySelector('.alb').innerHTML='<h3>⚠ '+(p.length>1?p.length+' alertas':'Alerta')+'</h3>'+p.map(a=>'<div class="ali '+(a.kind==='i'?'':a.kind)+'">'+a.txt.replace(/</g,'&lt;')+'<small>'+fmtH(new Date(a.t))+' · '+fmtD(new Date(a.t))+'</small><button data-ack="'+a.id+'">Reconhecer</button></div>').join('');
+ if(sound){beep();if(!ALT)ALT=setInterval(()=>{if(S.al.some(a=>!a.ack))beep()},90000)}}
+$('almodal').addEventListener('click',e=>{const b=e.target.closest('[data-ack]');if(b)ackAl(b.dataset.ack)});
+function alPlan(a,cls){const cur=new Set();a.forEach(x=>cur.add('act:'+x));if(cls==='bad')cur.add('lvl:bad');
+ Object.keys(S.alact).forEach(k=>{if(!cur.has(k))delete S.alact[k]});
+ cur.forEach(k=>{if(S.alact[k]===undefined){S.alact[k]='p';raiseAl(k,k==='lvl:bad'?'ALERTA: ETA enterrado abaixo do nível de alerta. Ligar todas as bombas e avisar a gestão.':k.slice(4),k==='lvl:bad'?'r':'i')}})}
+function alTimb(){const n=new Date(),wd=n.getDay(),m=n.getHours()*60+n.getMinutes();if(wd>=1&&wd<=5&&m>=17*60+45&&m<18*60){raiseAl('timb:'+n.getFullYear()+pad(n.getMonth()+1)+pad(n.getDate()),'Timburi: ligar o poço em manual até o limite, antes do horário de ponta (18h).','i',true)}}
+setInterval(()=>{try{alTimb()}catch(e){}},30000);try{alTimb()}catch(e){}
 // ---------- início
 $('pend').value=S.pend;$('restxt').value=S.res.txt||'';$('wfrom').value=S.who.from||'';$('wto').value=S.who.to||'';
-renderLv();renderEq();refit();renderTop();replan();renderHist();
+renderLv();renderEq();refit();renderTop();replan();renderHist();renderAl(false);
 
 // ---------- tratamento
 (()=>{
@@ -324,6 +350,10 @@ const LM={tt:v=>v>1?'b':'',tc:v=>v>15?'b':'',tp:v=>(v<6||v>9.5)?'b':'',tf:v=>v>1
 const QC={b:'#f8c9c4',w:'#fff1c2',y:'#ffe066',o:'#f6a04d'};
 const qk=(k,v)=>{const f=LM[k];if(!f||v==null||v==='')return '';const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?'':f(n)};
 const recTxt=nt=>{const m=pac(nt);if(m==null&&parseFloat(String(nt).replace(',','.'))>1200)return 'Turbidez acima de 1.200: fora da tabela de dosagem.';return m==null?'':'Indicado: '+f2(m)+' mL/10 s · '+f2(m*.36)+' L/h'};
+const LMD={tt:'máx. 1,0',tc:'máx. 15',tp:'6,0 a 9,5',tf:'máx. 1,5',tl:'0,2 a 5',dt:'máx. 5,0',cp:'5,5 a 8,0'};
+function alLim(k){const r=row(),v=r[k],id=$('trd').value+' '+$('trh').value+'h',lb=dl()+' '+$('trh').value+':00 · ';
+ if(LMD[k]&&qk(k,v)==='b')raiseAl('lim:'+id+k+':'+v,lb+NM[k]+' '+fmtV(v)+' fora do limite ('+LMD[k]+'). Verificar e corrigir na próxima.','r',true);
+ if(k==='pr'||k==='nt'){const m=pac(r.nt),re=parseFloat(String(r.pr||'').replace(',','.'));if(m!=null&&!isNaN(re)){const ind=m*.36,df=(re-ind)/ind*100;if(Math.abs(df)>10)raiseAl('pac:'+id+':'+r.pr+':'+r.nt,lb+'PAC real '+fmtV(r.pr)+' L/h está '+Math.abs(df).toFixed(0)+'% '+(df>0?'acima':'abaixo')+' da dose indicada ('+f2(ind)+' L/h). Ajustar na próxima.','o',true)}}}
 const REP=['ta','th','tf'];
 const last=k=>{const ds=Object.keys(S.tr).sort();let best=null;for(const d of ds){const hs=Object.keys(S.tr[d].h).sort();for(const h of hs){if((d+h)<($('trd').value+$('trh').value)&&S.tr[d].h[h][k]!=null&&S.tr[d].h[h][k]!=='')best=S.tr[d].h[h][k]}}return best};
 const day=()=>(S.tr[$('trd').value]=S.tr[$('trd').value]||{h:{},d:{}});
@@ -337,14 +367,14 @@ function fill(){const r=(day().h[$('trh').value])||{},dd=day().d;
 function tab(){try{chart()}catch(e){}const D=S.tr[$('trd').value],ks=F.map(f=>f[0]);
  $('trtab').innerHTML='<table><tr><th>Hora</th>'+F.map(f=>'<th>'+({pr:'PAC real',ta:'Ar',th:'H₂O',nt:'N.Turb',nc:'N.Cor',np:'N.pH',cp:'Coag',dt:'Dec',ft:'Filt',tt:'T.Turb',tc:'T.Cor',tp:'T.pH',tf:'Flú',tl:'Clo'})[f[0]]+'</th>').join('')+'<th>PAC ind.</th></tr>'+
  hh.map(h=>{const r=(D&&D.h[h])||{};const m=pac(r.nt);return '<tr data-h="'+h+'" class="'+(h===$('trh').value?'sel':'')+'"><td>'+h+':00</td>'+ks.map(k=>{const q=qk(k,r[k]);return '<td'+(q?' style="background:'+QC[q]+'"':'')+'>'+fmtV(r[k])+'</td>'}).join('')+'<td>'+(m==null?'':f2(m*.36))+'</td></tr>'}).join('')+'</table>'}
-$('trsave').onclick=()=>{const r=row();document.querySelectorAll('[data-trf]').forEach(i=>{if(i.value.trim()!==''&&(r[i.dataset.trf]==null||r[i.dataset.trf]==='')){r[i.dataset.trf]=i.value.trim();logE('tratamento',dl()+' '+$('trh').value+':00 · '+NM[i.dataset.trf],i.value.trim())}i.classList.remove('sug')});save();tab();const b=$('trsave');b.textContent='✔ Salvo';setTimeout(()=>b.textContent='Salvar leitura',1500)};
+$('trsave').onclick=()=>{const r=row();document.querySelectorAll('[data-trf]').forEach(i=>{if(i.value.trim()!==''&&(r[i.dataset.trf]==null||r[i.dataset.trf]==='')){r[i.dataset.trf]=i.value.trim();logE('tratamento',dl()+' '+$('trh').value+':00 · '+NM[i.dataset.trf],i.value.trim())}i.classList.remove('sug')});Object.keys(r).forEach(alLim);save();tab();const b=$('trsave');b.textContent='✔ Salvo';setTimeout(()=>b.textContent='Salvar leitura',1500)};
 $('trd').onchange=fill;$('trh').onchange=fill;
 $('trtab').onclick=e=>{const t=e.target.closest('tr[data-h]');if(t){$('trh').value=t.dataset.h;fill();$('trd').scrollIntoView({behavior:'smooth'})}};
 document.getElementById('t2').addEventListener('input',e=>{const t=e.target,v=t.value.trim();
  if(t.dataset.trf){colr(t);if(t.dataset.trf==='nt')$('pacrec').textContent=recTxt(v)||'Informe a turbidez in natura para ver a dose indicada.';t.classList.remove('sug');row()[t.dataset.trf]=v;if(!v)delete row()[t.dataset.trf];save();tab()}
  else if(t.dataset.trd){day().d[t.dataset.trd]=v;save()}
  else if(t.id==='trobs'){day().d.obs=t.value;save()}});
-document.getElementById('t2').addEventListener('change',e=>{const t=e.target;if(t.dataset.trf||t.dataset.trd){t.value=fmtV(t.value);if(t.dataset.trf)row()[t.dataset.trf]=t.value;else if(t.dataset.trd)day().d[t.dataset.trd]=t.value;colr&&t.dataset.trf&&colr(t);save();tab()}const v=t.value.trim();
+document.getElementById('t2').addEventListener('change',e=>{const t=e.target;if(t.dataset.trf||t.dataset.trd){t.value=fmtV(t.value);if(t.dataset.trf)row()[t.dataset.trf]=t.value;else if(t.dataset.trd)day().d[t.dataset.trd]=t.value;colr&&t.dataset.trf&&colr(t);save();tab();if(t.dataset.trf)alLim(t.dataset.trf)}const v=t.value.trim();
  if(t.dataset.trf)logE('tratamento',dl()+' '+$('trh').value+':00 · '+NM[t.dataset.trf],v);
  else if(t.dataset.trd)logE('tratamento',dl()+' · '+NM[t.dataset.trd],v);
  else if(t.id==='trobs')logE('tratamento',dl()+' · Observações',t.value.replace(/\n/g,' | '));
