@@ -115,7 +115,7 @@ select.st.auto,select.st.man,select.st.on{background:var(--green)}select.st.off{
 </div>
 </main>
 <script>
-const $=id=>document.getElementById(id);const VER='2026-12-09d';
+const $=id=>document.getElementById(id);const VER='2026-12-09e';
 async function chkVer(){try{const r=await fetch('index.html?'+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)$('upd').style.display='block'}catch(e){}}
 setInterval(chkVer,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});const pad=n=>String(n).padStart(2,'0');
 const ST={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -276,6 +276,10 @@ function passagem(){const t=new Date(Math.max(...Object.values(S.cur).map(x=>+ne
  L.push('━━━━━━━━━━━━━━━','⚠️ PENDÊNCIAS / ALERTAS');(S.pend||'').split('\n').filter(x=>x.trim()).forEach(x=>L.push('▫️ '+x.replace(/^▫️\s*/,'')));
  L.push('','🔓RESERVATÓRIOS',S.res.ok?'Todos abertos':'ATENÇÃO, fechado: '+(S.res.txt||''),'━━━━━━━━━━━━━━━','📊 NÍVEIS ('+dias[t.getDay()]+' '+fmtD(t)+' '+fmtH(t)+')');
  LV.forEach(([k,n])=>L.push(n+': '+(S.cur[k]?S.cur[k].v:'—')+' m3'));L.push('━━━━━━━━━━━━━━━','👷 ETA entregue para: '+(S.who.to||''));return L.join('\n')}
+
+function offerZip(){try{const d=new Date(),h=d.getHours()+d.getMinutes()/60,k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());if(h<17||h>=20||S.zipd===k)return;const b=document.createElement('button');b.className='btn';b.textContent='Enviar histórico (2/2)';b.style.cssText='display:block;margin:10px 0;width:100%;padding:14px;font-size:16px;font-weight:700';
+ b.onclick=async()=>{try{const f=histZip();if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name,text:'Histórico Nível ETA · app '+VER});S.zipd=k;try{save()}catch(e){}b.remove()}else{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;a.click();S.zipd=k;try{save()}catch(e){}b.remove()}}catch(e){if(!(e&&e.name==='AbortError'))$('sendmsg').textContent='Falhou o envio do histórico.'}};
+ $('sendmsg').after(b)}catch(e){}}
 const PH={1:null,2:null};
 function stamp(file,n){return new Promise(res=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),w=Math.round(im.width*k),h=Math.round(im.height*k),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);
  const d=new Date(),t=pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+fmtH(d),fs=Math.max(18,Math.round(w/32));x.font='bold '+fs+'px sans-serif';const tw=x.measureText(t).width;x.fillStyle='rgba(0,0,0,.7)';x.fillRect(0,0,tw+24,fs+18);x.fillStyle='#fff';x.textBaseline='top';x.fillText(t,12,8);
@@ -287,10 +291,21 @@ $('send').onclick=async()=>{const txt=passagem(),ph=[PH[1],PH[2]].filter(Boolean
  const can=f=>{try{return navigator.canShare&&navigator.canShare({files:f})}catch(e){return false}};
  try{
   if(navigator.share){
-   if(ph.length&&can(ph)){await navigator.share({files:ph,text:txtA});clear();return}
+   if(ph.length&&can(ph)){await navigator.share({files:ph,text:txtA});clear();offerZip();return}
    await navigator.share({text:txtN});msg.textContent=ph.length?'O celular não aceitou enviar as imagens por este botão. Mande as fotos pela galeria do WhatsApp.':'Enviado sem imagens (nenhuma foto anexada).';return}
  }catch(e){if(e&&e.name==='AbortError')return;msg.textContent='Falhou o envio das imagens: '+(e&&e.name||'erro')+'. Texto enviado sem imagens.'}
  window.open('https://wa.me/?text='+encodeURIComponent(txtN),'_blank')};
+
+function crc32(u){let c,t=crc32.t;if(!t){t=crc32.t=[];for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}let r=-1;for(let i=0;i<u.length;i++)r=t[(r^u[i])&255]^(r>>>8);return(r^-1)>>>0}
+function zipFiles(fs){const enc=new TextEncoder(),parts=[],cen=[];let off=0;const d=new Date(),dt=((d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate())&0xFFFF,tm=(d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1)&0xFFFF;
+ fs.forEach(([n,txt])=>{const nb=enc.encode(n),data=enc.encode(txt),crc=crc32(data),h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nb.length,true);h.setUint16(28,0,true);
+  parts.push(new Uint8Array(h.buffer),nb,data);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+  cen.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+data.length});
+ let cs=0;cen.forEach(x=>cs+=x.length);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,fs.length,true);e.setUint16(10,fs.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'})}
+function trCsv(){const F=['ta','th','nt','nc','np','cp','dt','ft','tt','tc','tp','tf','tl','pr'],rows=[['data','hora',...F]];Object.keys(S.tr||{}).sort().forEach(dd=>{const o=S.tr[dd]||{},h=o.h||{};Object.keys(h).sort().forEach(hh=>{const q=h[hh]||{},v=F.map(f=>q[f]==null?'':String(q[f]).replace(/;/g,','));if(v.some(x=>x!==''))rows.push([dd,hh,...v])});const d=o.d||{};if(Object.keys(d).length)rows.push([dd,'dia',...F.map(()=>''),JSON.stringify(d).replace(/;/g,',')])});return '﻿'+rows.map(r=>r.join(';')).join('\n')}
+window.histZip=function(){const d=new Date(),ds=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());return new File([zipFiles([['Niveis_equipamentos_30dias.csv',csv(720)],['Tratamento_agua.csv',trCsv()]])],'Nivel_ETA_historico_'+ds+'.zip',{type:'application/zip'})};
 function csv(hours){const since=hours?Date.now()-hours*3600e3:0,rows=[['tipo','data','hora',...LV.map(x=>x[0]),'captacao','ivai','major','q_captacao','q_ivai','q_major','soma','item','valor']];
  const items=[...S.rd.map(r=>({t:r.t,k:'nivel',r})),...S.ev.map(e=>({t:e.t,k:'status',e})),...(S.log||[]).map(l=>({t:l.t,k:l.k,l}))].filter(x=>new Date(x.t)>=since).sort((a,b)=>new Date(a.t)-new Date(b.t));
  items.forEach(x=>{const d=new Date(x.t),b=[x.k,d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),fmtH(d)];
