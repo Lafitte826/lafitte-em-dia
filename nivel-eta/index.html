@@ -115,7 +115,7 @@ select.st.auto,select.st.man,select.st.on{background:var(--green)}select.st.off{
 </div>
 </main>
 <script>
-const $=id=>document.getElementById(id);const VER='2026-12-09g';
+const $=id=>document.getElementById(id);const VER='2026-12-09h';
 async function chkVer(){try{const r=await fetch('index.html?'+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)$('upd').style.display='block'}catch(e){}}
 setInterval(chkVer,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});const pad=n=>String(n).padStart(2,'0');
 const ST={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -251,7 +251,7 @@ function replan(){derive();const r=rdEE().slice(-1)[0],t0=new Date(r.t),now=new 
  if(first.iv&&!en('ivai')&&S.eq.ivai.st!=='off')a.push('AGORA: habilitar o Ivaí');
  let html=a.length?a.map(x=>'<div class="act">'+x+'</div>').join(''):'<div class="act s">Agora: manter como está.</div>';
  let p={cap:first.cap},cnt=0;for(const x of rows.slice(1)){if(x.cap!==p.cap&&cnt<3){html+='<div class="act">Às '+pad(x.h)+':00 · captação → '+capTxt[x.cap]+'</div>';cnt++}p={cap:x.cap}}
- const wd=now.getDay();if(wd>=1&&wd<=5&&(now.getHours()<17||(now.getHours()===17&&now.getMinutes()<45)))html+='<div class="act">Às 17:45 · Timburi em manual (ligado) até o limite, antes da ponta</div>';
+ const wd=now.getDay();if(wd>=1&&wd<=5&&(now.getHours()<16||(now.getHours()===16&&now.getMinutes()<45)))html+='<div class="act">Às 16:45 · Timburi em manual (ligado) até o limite, antes da ponta</div>';
  $('acts').innerHTML=html;try{alPlan(a,cls)}catch(e){}
  let Tb='<table><tr><th>Hora</th><th>Captação</th><th>Ivaí</th><th>Major</th><th>Nível</th></tr>',q={cap:curCap,mj:en('major')};
  const ivon=cfg.lib.iv;
@@ -347,7 +347,7 @@ $('almodal').addEventListener('click',e=>{const b=e.target.closest('[data-ack]')
 function alPlan(a,cls){const cur=new Set();a.forEach(x=>cur.add('act:'+x));if(cls==='bad')cur.add('lvl:bad');
  Object.keys(S.alact).forEach(k=>{if(!cur.has(k))delete S.alact[k]});
  cur.forEach(k=>{if(S.alact[k]===undefined){S.alact[k]='p';raiseAl(k,k==='lvl:bad'?'ALERTA: ETA enterrado abaixo do nível de alerta. Ligar todas as bombas e avisar a gestão.':k.slice(4),k==='lvl:bad'?'r':'i')}})}
-function alTimb(){const n=new Date(),wd=n.getDay(),m=n.getHours()*60+n.getMinutes();if(wd>=1&&wd<=5&&m>=17*60+45&&m<18*60){raiseAl('timb:'+n.getFullYear()+pad(n.getMonth()+1)+pad(n.getDate()),'Timburi: ligar o poço em manual até o limite, antes do horário de ponta (18h).','i',true)}}
+function alTimb(){const n=new Date(),wd=n.getDay(),m=n.getHours()*60+n.getMinutes();if(wd>=1&&wd<=5&&m>=16*60+45&&m<18*60){raiseAl('timb:'+n.getFullYear()+pad(n.getMonth()+1)+pad(n.getDate()),'Timburi: ligar o poço em manual até o limite, para encher antes da ponta (18h).','i',true)}}
 function alOld(){const ts=Object.values(S.cur).map(x=>+new Date(x.t));if(!ts.length)return;const last=Math.max(...ts),h=(Date.now()-last)/3600e3;if(h>=2)raiseAl('old:'+last+':'+Math.floor(h),'Última leitura dos níveis tem '+Math.floor(h)+' h ('+fmtH(new Date(last))+'). Digite os níveis atuais.','o',true)}
 setInterval(()=>{try{alTimb();alOld()}catch(e){}},30000);try{alTimb();alOld()}catch(e){}
 // ---------- início
