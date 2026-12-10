@@ -73,7 +73,7 @@ select.st.auto,select.st.man,select.st.on{background:var(--green)}select.st.off{
 <div class="tab on" id="t0">
  <div id="upd" style="display:none;background:#1c7ed6;color:#fff;border-radius:12px;padding:12px;margin-bottom:12px;text-align:center;font-weight:700" onclick="location.reload()">Nova versão disponível. Toque aqui para atualizar.</div>
  <div class="top"><div class="card last"><div class="sm">Total da rede<br>8 reservatórios</div><div><span class="big" id="bigv">—</span><span class="un"> m³</span></div><div class="sm" id="bigt"></div><div class="pc" id="bigp"></div></div>
- <div class="banner ok" id="banner"></div></div>
+ <div class="banner ok" id="banner"></div><div id="selo" style="display:none;margin:6px 0 0;padding:8px 10px;border-radius:8px;background:#eef3f8;color:#4a5b6c;font-size:13px;cursor:pointer"></div></div>
  <div id="acts"></div>
  <div class="card"><h2>Níveis (m³)</h2><div id="lvgrid"></div><div class="sm">Toque no número para digitar o novo nível. Salva sozinho, com a hora de agora.</div></div>
  <div class="card"><h2>Captação</h2><div id="capbox"></div><h2 style="margin-top:14px">Bombas</h2><div id="eqlist"></div></div>
@@ -115,7 +115,7 @@ select.st.auto,select.st.man,select.st.on{background:var(--green)}select.st.off{
 </div>
 </main>
 <script>
-const $=id=>document.getElementById(id);const VER='2026-12-09i';
+const $=id=>document.getElementById(id);const VER='2026-12-10a';
 async function chkVer(){try{const r=await fetch('index.html?'+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)$('upd').style.display='block'}catch(e){}}
 setInterval(chkVer,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});const pad=n=>String(n).padStart(2,'0');
 const ST={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -252,7 +252,7 @@ function replan(){derive();const r=rdEE().slice(-1)[0],t0=new Date(r.t),now=new 
  let html=a.length?a.map(x=>'<div class="act">'+x+'</div>').join(''):'<div class="act s">Agora: manter como está.</div>';
  let p={cap:first.cap},cnt=0;for(const x of rows.slice(1)){if(x.cap!==p.cap&&cnt<3){html+='<div class="act">Às '+pad(x.h)+':00 · captação → '+capTxt[x.cap]+'</div>';cnt++}p={cap:x.cap}}
  const wd=now.getDay();if(wd>=1&&wd<=5&&(now.getHours()<16||(now.getHours()===16&&now.getMinutes()<45)))html+='<div class="act">Às 16:45 · Timburi em manual (ligado) até o limite, antes da ponta</div>';
- $('acts').innerHTML=html;try{alPlan(a,cls)}catch(e){}
+ $('acts').innerHTML=html;window.PLANA=a.slice();try{alPlan(a,cls)}catch(e){}
  let Tb='<table><tr><th>Hora</th><th>Captação</th><th>Ivaí</th><th>Major</th><th>Nível</th></tr>',q={cap:curCap,mj:en('major')};
  const ivon=cfg.lib.iv;
  rows.forEach(x=>{const c=(x.cap!==q.cap||x.mj!==q.mj),cl=x.L2<cfg.min?(x.L2<cfg.al?'l1':'l2'):'';
@@ -275,7 +275,7 @@ function passagem(){const t=new Date(Math.max(...Object.values(S.cur).map(x=>+ne
  L.push('━━━━━━━━━━━━━━━','📡 COMUNICAÇÃO');CM.forEach(([k,n])=>L.push((S.comm[k]?'✅ ':'❌ ')+n+(S.comm[k]?': comunicando.':': SEM comunicação.')));
  L.push('━━━━━━━━━━━━━━━','⚠️ PENDÊNCIAS / ALERTAS');(S.pend||'').split('\n').filter(x=>x.trim()).forEach(x=>L.push('▫️ '+x.replace(/^▫️\s*/,'')));
  L.push('','🔓RESERVATÓRIOS',S.res.ok?'Todos abertos':'ATENÇÃO, fechado: '+(S.res.txt||''),'━━━━━━━━━━━━━━━','📊 NÍVEIS ('+dias[t.getDay()]+' '+fmtD(t)+' '+fmtH(t)+')');
- LV.forEach(([k,n])=>L.push(n+': '+(S.cur[k]?S.cur[k].v:'—')+' m3'));L.push('━━━━━━━━━━━━━━━','👷 ETA entregue para: '+(S.who.to||''));return L.join('\n')}
+ LV.forEach(([k,n])=>L.push(n+': '+(S.cur[k]?S.cur[k].v:'—')+' m3'));L.push('━━━━━━━━━━━━━━━','👷 ETA entregue para: '+(S.who.to||''));try{const dv=divPlan();if(dv.length)L.push('ℹ️ '+dv.join(' · '));L.push('ℹ️ Enviado às '+fmtH(new Date()))}catch(e){}return L.join('\n')}
 
 function offerZip(){try{const d=new Date(),h=d.getHours()+d.getMinutes()/60,k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());if(h<17||h>=20||S.zipd===k)return;const b=document.createElement('button');b.className='btn';b.textContent='Enviar histórico (2/2)';b.style.cssText='display:block;margin:10px 0;width:100%;padding:14px;font-size:16px;font-weight:700';
  b.onclick=async()=>{try{const f=histZip();if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name,text:'Histórico Nível ETA · app '+VER});S.zipd=k;try{save()}catch(e){}b.remove()}else{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;a.click();S.zipd=k;try{save()}catch(e){}b.remove()}}catch(e){if(!(e&&e.name==='AbortError'))$('sendmsg').textContent='Falhou o envio do histórico.'}};
@@ -295,17 +295,25 @@ async function doSend(){const txt=passagem(),ph=[PH[1],PH[2]].filter(Boolean);tr
    await navigator.share({text:txtN});msg.textContent=ph.length?'O celular não aceitou enviar as imagens por este botão. Mande as fotos pela galeria do WhatsApp.':'Enviado sem imagens (nenhuma foto anexada).';return}
  }catch(e){if(e&&e.name==='AbortError')return;msg.textContent='Falhou o envio das imagens: '+(e&&e.name||'erro')+'. Texto enviado sem imagens.'}
  window.open('https://wa.me/?text='+encodeURIComponent(txtN),'_blank')}
+function divPlan(){const o=[];try{replan()}catch(e){}
+ (window.PLANA||[]).forEach(x=>o.push('Plano indicava: '+x.replace(/^AGORA:\s*/,'')));
+ try{const n=new Date(),wd=n.getDay(),h=n.getHours()+n.getMinutes()/60;if(wd>=1&&wd<=5&&h>=17&&h<21&&S.eq.timb.st!=='man'){const c=S.cur&&S.cur.TA,v=c?+String(c.v).replace(',','.'):null;if(v!=null&&v<270)o.push('Plano: Timburi em manual (ligado) antes da ponta · real: '+(S.eq.timb.st==='off'?'manual desligado':'automático'))}}catch(e){}
+ try{const n=new Date(),sl=new Date(n);sl.setHours(Math.floor(n.getHours()/2)*2,0,0,0);for(let i=5;i>=0;i--){const d=new Date(sl.getTime()-i*2*3600e3),k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),hh=pad(d.getHours()),r=(S.tr[k]&&S.tr[k].h[hh])||{},m=window.PACF&&window.PACF(r.nt),re=parseFloat(String(r.pr||'').replace(',','.'));if(m!=null&&!isNaN(re)){const ind=m*.36,df=(re-ind)/ind*100;if(Math.abs(df)>10)o.push('PAC '+hh+'h: real '+String(r.pr).replace('.',',')+' · indicado '+ind.toFixed(2).replace('.',','))}}}catch(e){}
+ return o}
+function selo(){try{const el=$('selo');if(!el)return;const n=new Date();let m=missTr();m=m.filter(x=>!(n-x.d<30*60e3));if(!m.length){el.style.display='none';return}
+ el.style.display='block';el.textContent='Tratamento: faltam dados de '+m.map(x=>x.hh+'h').join(', ')+'. Toque para completar.';el.onclick=()=>{const x=m[0];document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==='2'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));$('t2').classList.add('on');$('trd').value=x.k;$('trh').value=x.hh;$('trd').dispatchEvent(new Event('change'));window.scrollTo(0,0)}}catch(e){}}
+setInterval(selo,60000);setTimeout(selo,2500);
 function missTr(){const F=[['nt','Turb.','g_n'],['nc','Cor','g_n'],['np','pH','g_n'],['cp','pH coag.','g_c'],['dt','Turb. dec.','g_c'],['ft','Turb. filtro','g_c'],['tt','Turb.','g_a'],['tc','Cor','g_a'],['tp','pH','g_a'],['tf','Flúor','g_a'],['tl','Cloro','g_a'],['pr','PAC real (L/h)','g_p']],out=[],n=new Date(),slot=new Date(n);slot.setHours(Math.floor(n.getHours()/2)*2,0,0,0);
  for(let i=0;i<6;i++){const d=new Date(slot.getTime()-i*2*3600e3),k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),hh=pad(d.getHours()),r=(S.tr[k]&&S.tr[k].h[hh])||{},m=F.filter(f=>r[f[0]]==null||r[f[0]]==='').map(f=>(f[2]==='g_t'?'Temp. ':'')+f[1]+(f[2]==='g_n'?' in natura':f[2]==='g_a'&&f[0]!=='tf'&&f[0]!=='tl'?' tratada':''));
   if(m.length)out.push({k,hh,d,m:m.length===F.length?['nenhum dado']:m})}
  return out.reverse()}
-$('send').onclick=()=>{let ms=[];try{ms=missTr()}catch(e){}if(!ms.length){doSend();return}
+$('send').onclick=()=>{let ms=[],dv=[];try{ms=missTr()}catch(e){}try{dv=divPlan()}catch(e){}if(!ms.length&&!dv.length){doSend();return}
  const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
  const bx=document.createElement('div');bx.style.cssText='background:#fff;color:#111;border-radius:12px;max-width:420px;width:100%;max-height:85vh;overflow:auto;padding:16px;font-size:15px';
- bx.innerHTML='<div style="font-weight:700;font-size:17px;margin-bottom:8px">Faltam dados do tratamento</div><div style="margin-bottom:10px">Nas últimas 12 h ficaram em branco:</div>'+ms.map(x=>'<div style="margin-bottom:6px"><b>'+pad(x.d.getDate())+'/'+pad(x.d.getMonth()+1)+' '+x.hh+'h</b>: '+x.m.join(', ')+'</div>').join('')+'<div style="display:flex;gap:8px;margin-top:14px"><button id="mvolta" class="btn g" style="flex:1;padding:12px">Voltar e incluir</button><button id="menv" class="btn" style="flex:1;padding:12px">Enviar assim mesmo</button></div>';
+ bx.innerHTML=(dv.length?'<div style="font-weight:700;font-size:17px;margin-bottom:8px">Conferir antes de enviar</div>'+dv.map(x=>'<div style="margin-bottom:6px">'+x+'</div>').join('')+'<div style="margin:8px 0 12px;font-size:13px;color:#4a5b6c">Se estiver certo, pode enviar assim mesmo.</div>':'')+(ms.length?'<div style="font-weight:700;font-size:17px;margin-bottom:8px">Faltam dados do tratamento</div><div style="margin-bottom:10px">Nas últimas 12 h ficaram em branco:</div>':'')+ms.map(x=>'<div style="margin-bottom:6px"><b>'+pad(x.d.getDate())+'/'+pad(x.d.getMonth()+1)+' '+x.hh+'h</b>: '+x.m.join(', ')+'</div>').join('')+'<div style="display:flex;gap:8px;margin-top:14px"><button id="mvolta" class="btn g" style="flex:1;padding:12px">Voltar e incluir</button><button id="menv" class="btn" style="flex:1;padding:12px">Enviar assim mesmo</button></div>';
  w.appendChild(bx);document.body.appendChild(w);
  $('menv').onclick=()=>{w.remove();doSend()};
- $('mvolta').onclick=()=>{w.remove();const x=ms[0];document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==='2'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));$('t2').classList.add('on');$('trd').value=x.k;$('trh').value=x.hh;$('trd').dispatchEvent(new Event('change'));window.scrollTo(0,0)}};
+ $('mvolta').onclick=()=>{w.remove();const x=ms[0];if(!x)return;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==='2'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));$('t2').classList.add('on');$('trd').value=x.k;$('trh').value=x.hh;$('trd').dispatchEvent(new Event('change'));window.scrollTo(0,0)}};
 
 function crc32(u){let c,t=crc32.t;if(!t){t=crc32.t=[];for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}let r=-1;for(let i=0;i<u.length;i++)r=t[(r^u[i])&255]^(r>>>8);return(r^-1)>>>0}
 function zipFiles(fs){const enc=new TextEncoder(),parts=[],cen=[];let off=0;const d=new Date(),dt=((d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate())&0xFFFF,tm=(d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1)&0xFFFF;
@@ -373,6 +381,7 @@ $('trd').value=ld();$('trh').value=pad(Math.floor(new Date().getHours()/2)*2);
 $('g_d').innerHTML=DY.map(f=>'<div><label>'+f[1]+'</label><input type="text" inputmode="decimal" data-trd="'+f[0]+'"></div>').join('');
 
 const PAC=[[10,9.49],[15,10.05],[20,10.61],[25,11.17],[30,11.73],[40,13.96],[50,15.64],[60,15.64],[70,17.87],[80,19.55],[90,20.11],[100,21.23],[110,22.34],[120,23.46],[130,23.46],[140,24.58],[150,25.14],[160,25.14],[170,25.14],[180,25.14],[190,25.7],[200,25.7],[250,26.81],[270,27.37],[300,29.05],[330,29.61],[350,30.73],[370,31.28],[400,31.84],[420,32.96],[440,34.64],[460,35.2],[490,35.75],[520,36.87],[550,37.99],[600,39.11],[700,40.22],[800,41.9],[900,42.46],[1000,43.58],[1200,44.69]];
+window.PACF=t=>{const n=parseFloat(String(t).replace(',','.'));if(isNaN(n)||n>1200)return null;for(const r of PAC)if(n<=r[0])return r[1];return null};
 const pac=t=>{const n=parseFloat(String(t).replace(',','.'));if(isNaN(n)||n>1200)return null;for(const r of PAC)if(n<=r[0])return r[1];return null};
 const fmtV=v=>String(v==null?'':v).trim().replace('.',',').replace(/^,/,'0,');
 const f2=x=>x.toFixed(2).replace('.',',');
@@ -404,7 +413,7 @@ document.getElementById('t2').addEventListener('input',e=>{const t=e.target,v=t.
  if(t.dataset.trf){colr(t);if(t.dataset.trf==='nt')$('pacrec').textContent=recTxt(v)||'Informe a turbidez in natura para ver a dose indicada.';t.classList.remove('sug');row()[t.dataset.trf]=v;if(!v)delete row()[t.dataset.trf];save();tab()}
  else if(t.dataset.trd){day().d[t.dataset.trd]=v;save()}
  else if(t.id==='trobs'){day().d.obs=t.value;save()}});
-document.getElementById('t2').addEventListener('change',e=>{const t=e.target;if(t.dataset.trf||t.dataset.trd){t.value=fmtV(t.value);if(t.dataset.trf)row()[t.dataset.trf]=t.value;else if(t.dataset.trd)day().d[t.dataset.trd]=t.value;colr&&t.dataset.trf&&colr(t);save();tab();if(t.dataset.trf)alLim(t.dataset.trf)}const v=t.value.trim();
+document.getElementById('t2').addEventListener('change',e=>{const t=e.target;if(t.dataset.trf||t.dataset.trd){t.value=fmtV(t.value);if(t.dataset.trf){row()[t.dataset.trf]=t.value;S.trt=S.trt||{};S.trt[$('trd').value+' '+$('trh').value+' '+t.dataset.trf]=new Date().toISOString()}else if(t.dataset.trd)day().d[t.dataset.trd]=t.value;colr&&t.dataset.trf&&colr(t);save();tab();if(t.dataset.trf)alLim(t.dataset.trf)}const v=t.value.trim();
  if(t.dataset.trf)logE('tratamento',dl()+' '+$('trh').value+':00 · '+NM[t.dataset.trf],v);
  else if(t.dataset.trd)logE('tratamento',dl()+' · '+NM[t.dataset.trd],v);
  else if(t.id==='trobs')logE('tratamento',dl()+' · Observações',t.value.replace(/\n/g,' | '));
