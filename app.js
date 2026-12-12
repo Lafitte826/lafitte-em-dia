@@ -234,7 +234,7 @@ const TELAS = {
       $app.innerHTML = h;
     } else if (t.tipo === "checklist") {
       r.feitos = r.feitos || {};
-      const itens = LIMPEZA[diaSemanaSeg(agora())] || [];
+      const itens = limpezaDia(agora());
       const min = hm => { const [a, b] = hm.split(":"); return +a * 60 + +b; };
       const ag = agora().getHours() * 60 + agora().getMinutes();
       if (!itens.length) h += `<div class="tudo-ok">Hoje é folga da limpeza.</div>`;
@@ -556,6 +556,7 @@ async function mensagemAndares(t, r, linhas) {
 const gruposRega = () => { const d = diaSemanaSeg(agora()); return REGA.map((g, i) => ({ g, i, hoje: g.dias.includes(d) })); };
 const tituloHoje = d => `${SEMANA[d.getDay()][0].toUpperCase() + SEMANA[d.getDay()].slice(1)}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
 const diaSemanaSeg = d => (d.getDay() + 6) % 7;
+const limpezaDia = d => (Agenda.iso(d) >= LIMPEZA_NOVA_DESDE ? LIMPEZA_NOVA : LIMPEZA_ANTIGA)[diaSemanaSeg(d)] || [];
 
 function cartao(t, classe, q) {
   return `<a class="card ${classe}" href="#/tarefa/${t.id}"><span class="ic">${t.icone}</span>
@@ -632,7 +633,7 @@ async function montarMensagem(t, e, r, nFotos) {
   } else if (t.tipo === "feito") {
     linhas.push("", "✅ Feita");
   } else if (t.tipo === "checklist") {
-    const itens = (LIMPEZA[diaSemanaSeg(hoje)] || []).map(([ini, , txt, tipo], i) => ({ ini, txt, tipo, i })).filter(x => x.tipo !== "g");
+    const itens = limpezaDia(hoje).map(([ini, , txt, tipo], i) => ({ ini, txt, tipo, i })).filter(x => x.tipo !== "g");
     const nao = itens.filter(x => !(r.feitos || {})[x.i]);
     linhas.push("", `Feito: ${itens.length - nao.length} de ${itens.length}`);
     if (nao.length) { linhas.push("Não feito:", ...nao.map(x => `• ${x.ini} ${x.txt}`)); falta = `Faltam ${nao.length}. Se não deu, explique nas observações.`; }
@@ -721,7 +722,7 @@ function resumoCurto(t, r, nFotos, enviado, hoje) {
   } else if (t.tipo === "feito") {
     L.push("✅ Feita");
   } else if (t.tipo === "checklist") {
-    const itens = (LIMPEZA[diaSemanaSeg(hoje)] || []).map(([ini, , txt, tipo], i) => ({ ini, txt, tipo, i })).filter(x => x.tipo !== "g");
+    const itens = limpezaDia(hoje).map(([ini, , txt, tipo], i) => ({ ini, txt, tipo, i })).filter(x => x.tipo !== "g");
     const nao = itens.filter(x => !(r.feitos || {})[x.i]);
     L.push(`${nao.length ? "⚠️" : "✅"} ${itens.length - nao.length} de ${itens.length} feitas`);
     if (nao.length) L.push(`❌ Não feito: ${nao.map(x => `${x.ini} ${x.txt}`).join("; ")}`);
@@ -761,7 +762,7 @@ async function relatoriosDevidos(e, hoje) {
 function ocorrencias(t, ini, fim) {
   const g = t.regra, lista = [];
   if (g.tipo === "semana") {
-    for (let d = ini; d <= fim; d = Agenda.somaDias(d, 1)) if (g.dias.includes(diaSemanaSeg(d))) lista.push({ chave: Agenda.iso(d), venc: d });
+    for (let d = ini; d <= fim; d = Agenda.somaDias(d, 1)) if ((g.mudaEm && Agenda.iso(d) >= g.mudaEm.desde ? g.mudaEm.dias : g.dias).includes(diaSemanaSeg(d))) lista.push({ chave: Agenda.iso(d), venc: d });
   } else if (g.tipo === "datas") {
     for (const s of g.datas) { const d = Agenda.somaDias(Agenda.deIso(s), g.desloc || 0); if (d >= ini && d <= fim) lista.push({ chave: Agenda.iso(d), venc: d }); }
   } else {

@@ -37,7 +37,8 @@ const Agenda = (() => {
       const lista = [];
       for (let i = regra.acumula ? -6 : 0; i < 15; i++) {
         const d = somaDias(hoje, i);
-        if (d >= inicio && regra.dias.includes((d.getDay() + 6) % 7)) lista.push({ chave: iso(d), venc: d });
+        const dias = regra.mudaEm && d >= deIso(regra.mudaEm.desde) ? regra.mudaEm.dias : regra.dias;
+        if (d >= inicio && dias.includes((d.getDay() + 6) % 7)) lista.push({ chave: iso(d), venc: d });
       }
       return lista;
     }
