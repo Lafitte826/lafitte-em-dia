@@ -89,6 +89,13 @@ const Agenda = (() => {
     return ps.find(p => p.venc <= limite && !feitas[p.chave] && (val == null || (hoje - p.venc) / DIA <= val)) || ps.filter(p => p.venc <= limite).pop() || ps[0] || { chave: iso(hoje), venc: hoje };
   }
 
+  // Dias passados (até 6 dias atrás) que ficaram sem marcação
+  function semMarcar(tarefa, feitas, inicioIso, agora) {
+    if (!tarefa.regra || tarefa.regra.tipo !== "semana") return [];
+    const hoje = semHora(agora || new Date());
+    return periodos({ ...tarefa.regra, acumula: true }, deIso(inicioIso), hoje).filter(p => p.venc < hoje && !feitas[p.chave]);
+  }
+
   function pendentesTodas(tarefas, estado, agora) {
     const lista = [];
     for (const t of tarefas) {
@@ -98,5 +105,5 @@ const Agenda = (() => {
     return lista;
   }
 
-  return { iso, deIso, semHora, somaDias, vencimento, situacao, periodoAtual, pendentesTodas };
+  return { iso, deIso, semHora, somaDias, vencimento, situacao, periodoAtual, semMarcar, pendentesTodas };
 })();

@@ -312,6 +312,7 @@ const TELAS = {
       mostrarFotos(id);
     });
     document.getElementById("revisar").addEventListener("click", () => (location.hash = "#/enviar/" + id));
+    if (["checklist", "feito"].includes(t.tipo)) await blocoSemMarcar(t, e);
   },
 
   async enviar(id) {
@@ -938,6 +939,51 @@ if (CONFIG.teste) {
   document.getElementById("data-hoje").addEventListener("click", () => mudar(null));
 }
 
+// Dias que ficaram sem marcar: permite marcar depois (2 toques)
+async function blocoSemMarcar(t, e) {
+  const lista = Agenda.semMarcar(t, e.feitas[t.id] || {}, e.inicio, agora());
+  if (!lista.length) return;
+  let h = `<h2>Esqueceu de marcar?</h2><p class="nota">Se já foi feito, marque aqui.</p>`;
+  lista.forEach(p => { h += `<button class="btn sec" data-ch="${p.chave}">${diaMes(p.venc)}: marcar como feito</button>`; });
+  $app.insertAdjacentHTML("beforeend", `<div id="sem-marcar">${h}</div>`);
+  $app.querySelectorAll("#sem-marcar [data-ch]").forEach(b => b.addEventListener("click", async () => {
+    if (b.dataset.sim !== "1") { b.dataset.sim = "1"; b.textContent = "Toque de novo para confirmar"; b.className = "btn ok"; return; }
+    const ch = b.dataset.ch, p = lista.find(x => x.chave === ch);
+    const est = await estado();
+    est.feitas[t.id] = { ...(est.feitas[t.id] || {}), [ch]: Agenda.iso(agora()) };
+    await DB.gravar("estado", est);
+    const regs = (await DB.ler("registros")) || [];
+    regs.unshift({ quando: agora().toISOString(), dia: ch, hora: agora().toTimeString().slice(0, 5), id: t.id, chave: ch,
+      titulo: t.titulo, icone: t.icone, texto: `${t.titulo} (${dataBr(p.venc)}): marcada depois.`, curto: ["✅ Marcada depois"] });
+    await DB.gravar("registros", regs.slice(0, 3000));
+    aviso("Marcado ✔");
+    rota();
+  }));
+}
+
+// Marca como feitas tarefas que foram feitas fora do app (lista MARCACOES em dados.js)
+async function aplicarMarcacoes() {
+  const feitas = (await DB.ler("marcacoesFeitas")) || [];
+  let mudou = false;
+  for (const m of MARCACOES) {
+    if (feitas.includes(m.id)) continue;
+    const t = tarefa(m.tarefa);
+    const est = await estado();
+    est.feitas[m.tarefa] = { ...(est.feitas[m.tarefa] || {}), [m.chave]: m.data };
+    await DB.gravar("estado", est);
+    const regs = (await DB.ler("registros")) || [];
+    regs.unshift({ quando: m.data + "T12:00:00", dia: m.data, hora: "", id: m.tarefa, chave: m.chave,
+      titulo: t.titulo, icone: t.icone, texto: `${t.titulo}: feita fora do app.`, curto: m.curto });
+    await DB.gravar("registros", regs.slice(0, 3000));
+    if (m.ultimas) {
+      const u = await DB.ler("ultimas:" + m.tarefa);
+      if (!u || u.data < m.ultimas.data) await DB.gravar("ultimas:" + m.tarefa, m.ultimas);
+    }
+    feitas.push(m.id); mudou = true;
+  }
+  if (mudou) await DB.gravar("marcacoesFeitas", feitas);
+}
+
 // Corrige uma vez leituras anteriores já guardadas no celular (lista CORRECOES em dados.js)
 async function aplicarCorrecoes() {
   const feitas = (await DB.ler("correcoesFeitas")) || [];
@@ -963,5 +1009,6 @@ async function aplicarCorrecoes() {
     await DB.gravar("inicioUsado", CONFIG.inicio);
   }
   await aplicarCorrecoes();
+  await aplicarMarcacoes();
   rota();
 })();

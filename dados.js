@@ -3,7 +3,7 @@
 // Para atualizar: troque os valores de "ant" (última leitura) e "ant2" (penúltima) e a data em "antData".
 
 const CONFIG = {
-  versao: "2026.12.12-2",
+  versao: "2026.12.12-3",
   // Número do síndico com DDI e DDD, só dígitos (ex.: 5541999999999).
   // Vazio: o WhatsApp abre e pergunta para quem enviar.
   whatsapp: "5541998767915",
@@ -207,6 +207,15 @@ const LIMPEZA_NOVA = [
 const CORRECOES = [
   { id: "2026-11-08-sanepar", tarefa: "leitura29", item: "agua:entrada", valor: 779, anterior: 517 },
   { id: "2026-11-08-gas1501", tarefa: "leitura29", item: "gas:1501", valor: 554.080, anterior: 554.080 },
+];
+
+// Tarefas feitas fora do app e marcadas depois (uma vez por id). 'ultimas' atualiza as leituras guardadas (só o que está na lista)
+const MARCACOES = [
+  { id: "2026-12-12-energia-nov", tarefa: "copel", chave: "2026-11", data: "2026-11-09", curto: ["✅ Leitura enviada fora do app"] },
+  { id: "2026-12-12-energia-dez", tarefa: "copel", chave: "2026-12", data: "2026-12-10", curto: ["✅ Leitura enviada fora do app"],
+    ultimas: { data: "2026-12-10",
+      valores: { "201": 522, "502": 292, "601": 40, "602": 951, "801": 0, "902": 950, "1001": 1191, "1301": 0 },
+      anteriores: { "201": 425, "502": 292, "602": 704, "801": 0, "902": 753, "1001": 1050, "1301": 0 } } },
 ];
 
 const FESTAS = ["2026-12-04", "2026-12-05", "2026-12-10", "2026-12-12", "2026-12-13", "2026-12-17", "2027-01-29", "2027-01-30"];
