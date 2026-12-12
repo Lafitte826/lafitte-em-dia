@@ -3,7 +3,7 @@
 // Para atualizar: troque os valores de "ant" (última leitura) e "ant2" (penúltima) e a data em "antData".
 
 const CONFIG = {
-  versao: "2026.11.10-1",
+  versao: "2026.12.12-1",
   // Número do síndico com DDI e DDD, só dígitos (ex.: 5541999999999).
   // Vazio: o WhatsApp abre e pergunta para quem enviar.
   whatsapp: "5541998767915",
@@ -174,16 +174,17 @@ const REGA = [
 
 // Limpeza diária: plano do site (portal-condominio), com horários. 0 = segunda.
 // [início, fim, atividade, tipo]; tipo "g" = apoio (portaria, almoço), aparece mas não se marca.
-const L_HALL = ["08:30", "09:30", "Hall térreo, escadas e clausura"];
-const L_ALM = [["11:30", "12:00", "Atendimento da portaria", "g"], ["12:00", "12:30", "Almoço", "g"]];
-const L_ELEV = [["14:30", "15:00", "Elevadores"], ["15:00", "15:30", "Banheiros"]];
+// Escala 5x2 (vale desde 01/12/2026): segunda a sexta, 8h00 às 17h24, almoço 12h–13h. Sábado e domingo: folga.
+const L_HALL = ["08:00", "09:00", "Hall térreo, escadas e clausura"];
+const L_ALM = [["12:00", "13:00", "Almoço", "g"]];
+const L_ELEV = [["15:00", "15:30", "Elevadores"], ["15:30", "16:00", "Banheiros"]];
+const L_FIM = [["16:00", "16:30", "Hall térreo, escadas e clausura"], ["16:30", "17:24", "Limpeza geral"]];
 const LIMPEZA = [
-  [L_HALL, ["09:30", "11:30", "Muros de vidro"], ...L_ALM, ["12:30", "14:30", "Hall térreo (completa)"], ...L_ELEV, ["15:30", "16:00", "Escadas e clausura"], ["16:00", "16:30", "Limpeza geral"]],
-  [L_HALL, ["09:30", "11:30", "Calçada externa, clausura e escadas (completa)"], ...L_ALM, ["12:30", "14:30", "Lixeiras, playground e quadra"], ...L_ELEV, ["15:30", "16:30", "Hall térreo, escadas e clausura"]],
-  [L_HALL, ["09:30", "11:30", "Áreas externas comuns (acesso de serviço e pátios)"], ...L_ALM, ["12:30", "14:30", "Guarita, cozinha e escritório"], ...L_ELEV, ["15:30", "16:30", "Hall térreo, escadas e clausura"]],
-  [L_HALL, ["09:30", "10:30", "Hall de serviço dos andares"], ["10:30", "11:30", "Escadas de incêndio"], ...L_ALM, ["12:30", "14:30", "Salão de festas e de jogos"], ...L_ELEV, ["15:30", "16:30", "Hall térreo, escadas e clausura"]],
-  [L_HALL, ["09:30", "11:30", "Garagens (um piso a cada semana)"], ...L_ALM, ["12:30", "14:30", "Hall térreo (completa)"], ...L_ELEV, ["15:30", "16:00", "Escadas e clausura"], ["16:00", "16:30", "Limpeza geral"]],
-  [L_HALL, ["09:30", "10:30", "Hall social dos andares"], ["10:30", "12:00", "Limpeza geral"]],
+  [L_HALL, ["09:00", "12:00", "Muros de vidro"], ...L_ALM, ["13:00", "15:00", "Hall térreo (completa)"], ...L_ELEV, ...L_FIM],
+  [L_HALL, ["09:00", "12:00", "Calçada externa, clausura e escadas (completa)"], ...L_ALM, ["13:00", "15:00", "Lixeiras, playground e quadra"], ...L_ELEV, ...L_FIM],
+  [L_HALL, ["09:00", "10:30", "Áreas externas comuns (acesso de serviço e pátios)"], ["10:30", "12:00", "Hall social dos andares"], ...L_ALM, ["13:00", "15:00", "Guarita, cozinha e escritório"], ...L_ELEV, ...L_FIM],
+  [L_HALL, ["09:00", "10:30", "Hall de serviço dos andares"], ["10:30", "12:00", "Escadas de incêndio"], ...L_ALM, ["13:00", "15:00", "Salão de festas e de jogos"], ...L_ELEV, ...L_FIM],
+  [L_HALL, ["09:00", "12:00", "Garagens (um piso a cada semana)"], ...L_ALM, ["13:00", "15:00", "Hall térreo (completa)"], ...L_ELEV, ...L_FIM],
 ];
 
 // Festas no salão: só as datas (o resto fica com o síndico). 24/12 e 31/12: reserva de fim de ano (sorteio).
@@ -286,8 +287,8 @@ const TAREFAS = [
   })),
   {
     id: "limpeza", quem: "limpeza", tipo: "checklist", icone: "🧽",
-    titulo: "Limpeza de hoje", resumo: "Segunda a sábado",
-    regra: { tipo: "semana", dias: [0, 1, 2, 3, 4, 5] },
+    titulo: "Limpeza de hoje", resumo: "Segunda a sexta",
+    regra: { tipo: "semana", dias: [0, 1, 2, 3, 4] },
   },
   {
     id: "salao-antes", quem: "zelador", tipo: "inspecao", icone: "🎉",

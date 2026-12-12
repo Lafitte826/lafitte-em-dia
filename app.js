@@ -237,7 +237,7 @@ const TELAS = {
       const itens = LIMPEZA[diaSemanaSeg(agora())] || [];
       const min = hm => { const [a, b] = hm.split(":"); return +a * 60 + +b; };
       const ag = agora().getHours() * 60 + agora().getMinutes();
-      if (!itens.length) h += `<div class="tudo-ok">Domingo: folga.</div>`;
+      if (!itens.length) h += `<div class="tudo-ok">Hoje é folga da limpeza.</div>`;
       h += `<div class="lista-check">${itens.map(([ini, fim, txt, tipo], i) => {
         const agoraCls = ag >= min(ini) && ag < min(fim) ? " agora" : "";
         if (tipo === "g") return `<div class="apoio${agoraCls}"><span class="hora">${ini}</span>${esc(txt)}</div>`;
