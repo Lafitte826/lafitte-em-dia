@@ -717,9 +717,9 @@ function resumoCurto(t, r, nFotos, enviado, hoje) {
   if (t.tipo === "rega") {
     const gs = gruposRega().filter(g => g.hoje), v = r.rega || {};
     const ok = gs.filter(g => v[g.i] === "ok").length, chuva = gs.filter(g => v[g.i] === "chuva").length;
-    L.push(`✅ ${ok} de ${gs.length} regados${chuva ? `, ${chuva} não (choveu)` : ""}`);
+    L.push(`${ok ? "✅" : "⚠️"} ${ok} de ${gs.length} regados${chuva ? `, ${chuva} não (choveu)` : ""}`);
     const nao = gs.filter(g => !v[g.i]).map(g => g.g.nome);
-    if (nao.length) L.push(`❌ Não regado: ${nao.join(", ")}`);
+    if (nao.length) L.push(`❌ Sem marcação: ${nao.join(", ")}`);
   } else if (t.tipo === "feito") {
     L.push("✅ Feita");
   } else if (t.tipo === "checklist") {
@@ -794,7 +794,7 @@ async function textoRelatorio(rel, e) {
     if (mes) {
       const problema = feitos.some(x => x.curto.some(l => /^(❌|⚠️ [^0-9])/.test(l))) && t.tipo !== "checklist";
       linhas.push(oc.length ? `   ${nao.length || problema ? "⚠️" : "✅"} ${oc.length - nao.length} de ${oc.length} feitas` : `   ${feitos.length} ${feitos.length === 1 ? "vez" : "vezes"}`);
-      if (nao.length) linhas.push(`   ❌ Não feita: ${nao.map(o => dm(o.venc)).join(", ")}`);
+      if (nao.length) linhas.push(`   ❌ Sem marcação: ${nao.map(o => dm(o.venc)).join(", ")}`);
       if (t.tipo === "checklist") {
         const inc = feitos.filter(x => /^⚠️/.test(x.curto[0] || "")).length;
         if (inc) linhas.push(`   ⚠️ Incompleta em ${inc} ${inc === 1 ? "dia" : "dias"}`);
@@ -812,7 +812,7 @@ async function textoRelatorio(rel, e) {
       }
       if (ok.length) linhas.push(`   ✅ ${ok.join(", ")}`);
       for (const { o, x } of resto) {
-        if (!x && !feitas[o.chave]) linhas.push(`   ${dm(o.venc)}: ❌ não feita`);
+        if (!x && !feitas[o.chave]) linhas.push(`   ${dm(o.venc)}: ❌ sem marcação`);
         else if (!x) linhas.push(`   ${dm(o.venc)}: ✅ feita em ${dm(Agenda.deIso(feitas[o.chave]))}`);
         else linhas.push(`   ${dm(o.venc)}: ${x.curto[0] || "✅ feita"}${x.dia !== Agenda.iso(o.venc) ? ` (em ${dm(Agenda.deIso(x.dia))})` : ""}`, ...x.curto.slice(1).map(l => "      " + l));
       }
